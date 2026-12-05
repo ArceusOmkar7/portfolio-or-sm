@@ -55,23 +55,27 @@ export default async function ProjectPage({
                   Live ↗
                 </Link>
               )}
-              <Link
-                href={project.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-mono text-sm font-bold text-foreground underline-offset-4 hover:underline"
-              >
-                GitHub ↗
-              </Link>
+              {project.github && (
+                <Link
+                  href={project.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-mono text-sm font-bold text-foreground underline-offset-4 hover:underline"
+                >
+                  GitHub ↗
+                </Link>
+              )}
             </div>
           </div>
 
           <p className="mt-3 text-base leading-relaxed text-muted-foreground">
             {project.description}
           </p>
-          <div className="mt-6">
-            <ProjectCarousel images={project.images} name={project.name} />
-          </div>
+          {project.images.length > 0 && (
+            <div className="mt-6">
+              <ProjectCarousel images={project.images} name={project.name} />
+            </div>
+          )}
           <div className="mt-4 flex flex-wrap gap-1.5">
             {project.tags.map((tag) => (
               <span
