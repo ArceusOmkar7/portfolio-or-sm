@@ -1,24 +1,17 @@
-// Builds the static HTML site into site/dist from lib/projects.ts, site/src and public/.
-// Run from the repo root:  node site/build.mjs
-// URLs match the Next.js site (/, /projects, /projects/<slug>, /blog): pages are written as
-// projects/<slug>.html etc. and served without the extension (cleanUrls in vercel.json).
-// Preview locally with clean URLs:  node site/build.mjs --serve
+// Builds the static site into dist/ from content/projects.mjs, src/ and public/.
+//   npm run build   (node build.mjs)
+//   npm run dev     (node build.mjs --serve: build, then preview with clean URLs on :3124)
+// Pages are written as projects/<slug>.html etc. and served without the extension
+// (cleanUrls in vercel.json), so the URLs are /, /projects, /projects/<slug>, /blog.
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync, statSync } from "node:fs"
 import { createServer } from "node:http"
-import { extname } from "node:path"
-import { dirname, join } from "node:path"
+import { dirname, extname, join } from "node:path"
 import { fileURLToPath } from "node:url"
+import projects from "./content/projects.mjs"
 
-const here = dirname(fileURLToPath(import.meta.url))
-const repo = join(here, "..")
-const out = join(here, "dist")
+const root = dirname(fileURLToPath(import.meta.url))
+const out = join(root, "dist")
 const GSAP = "https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js"
-
-// ---------- Data: the projects array from lib/projects.ts (plain object literal) ----------
-const ts = readFileSync(join(repo, "lib/projects.ts"), "utf8")
-const marker = "const projects: Project[] = "
-const start = ts.indexOf(marker) + marker.length
-const projects = new Function(`return ${ts.slice(start, ts.indexOf("\n]\n", start) + 2)}`)()
 
 const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c])
@@ -296,10 +289,9 @@ write("index.html", home)
 write("projects.html", projectsPage)
 for (const p of projects) write(`projects/${p.slug}.html`, projectPage(p))
 write("blog.html", blogPage)
-cpSync(join(here, "src"), join(out, "assets"), { recursive: true })
-cpSync(join(repo, "public/images"), join(out, "images"), { recursive: true })
-cpSync(join(repo, "app/favicon.ico"), join(out, "favicon.ico"))
-console.log(`Built ${3 + projects.length} pages into site/dist`)
+cpSync(join(root, "src"), join(out, "assets"), { recursive: true })
+cpSync(join(root, "public"), out, { recursive: true })
+console.log(`Built ${3 + projects.length} pages into dist/`)
 
 // ---------- Optional local preview that mimics Vercel's cleanUrls ----------
 if (process.argv.includes("--serve")) {

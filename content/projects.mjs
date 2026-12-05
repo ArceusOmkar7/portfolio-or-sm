@@ -1,22 +1,16 @@
-export interface Project {
-  slug: string
-  name: string
-  description: string
-  images: string[]
-  tags: string[]
-  type: "ML" | "Backend" | "OSS" | "Full Stack" | "Big Data" | "Agents" | "AIoT"
-  period?: string // from the master resume
-  team?: string
-  url?: string
-  github?: string
-  problem: string
-  what: string
-  techDecisions: string
-  results: string
-}
+// Project content for the site. Edit here, then run `npm run build`.
+//
+// Each project:
+//   slug, name, description: strings; slug is the URL (/projects/<slug>)
+//   images: paths under public/, e.g. "/images/projects/<slug>/shot.png" (can be empty)
+//   tags: string[]
+//   type: "ML" | "Backend" | "OSS" | "Full Stack" | "Big Data" | "Agents" | "AIoT"
+//   period?, team?, url? (live demo), github? (omit to hide the link)
+//   problem, what, techDecisions, results: the four sections of the project page
+//   The home page features the "gniem" project.
 
 // Ordered most recent first.
-const projects: Project[] = [
+const projects = [
   {
     slug: "teamsheet",
     name: "Teamsheet",
@@ -214,15 +208,4 @@ const projects: Project[] = [
       "Features a fully complete mobile flow containing JWT-based user authentication, drawer-navigation menus, real-time Google Maps marker positioning categorized by tag colors, and a memory calendar displaying historical timelines. The application supports direct camera capture, gallery selection, tag creations, and multi-filter search capabilities.",
   },
 ]
-
-export function getAllProjects(): Project[] {
-  return projects
-}
-
-export function getProjectBySlug(slug: string): Project | undefined {
-  return projects.find((p) => p.slug === slug)
-}
-
-export function getAllProjectSlugs(): string[] {
-  return projects.map((p) => p.slug)
-}
+export default projects
