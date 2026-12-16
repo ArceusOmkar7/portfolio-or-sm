@@ -1,6 +1,6 @@
 # omkarmahindrakar.tech
 
-Personal portfolio. Plain HTML, CSS and JavaScript, animated with [GSAP](https://gsap.com/). No framework and no npm dependencies; the build needs only Node.
+Personal portfolio. Plain HTML, CSS and JavaScript: no framework and no npm dependencies. The build needs only Node; `tools/images.py` (Pillow) prepares images.
 
 ```sh
 npm run build   # writes dist/
@@ -11,8 +11,9 @@ npm run dev     # builds, then previews at http://127.0.0.1:3124
 |------|------------|
 | `content/projects.mjs` | All project content. Edit here, then rebuild. |
 | `build.mjs` | Generates every page into `dist/`: home, projects list, one page per project, blog. |
-| `src/styles.css`, `src/app.js` | Styles and behaviour (theme toggle, page slides, carousel, lightbox, dialog, grain). Copied to `dist/assets/`. |
+| `src/styles.css`, `src/app.js` | Styles, motion and behaviour (theme toggle, screenshot strip, lightbox, dialogs). Copied to `dist/assets/`. |
+| `tools/images.py` | WebP copies of screenshots, `content/image-sizes.json`, favicons, social preview cards in `public/og/`. |
 | `public/` | Images and favicon, copied as-is into `dist/`. |
 | `vercel.json` | Vercel runs the build and serves `dist/` with clean URLs (`/projects/<slug>`). |
 
-To add a project, put its screenshots in `public/images/projects/<slug>/` and add an entry to `content/projects.mjs`.
+To add a project, put its screenshots in `public/images/projects/<slug>/`, add an entry to `content/projects.mjs`, run `npm run build`, then `python tools/images.py`, then build again.

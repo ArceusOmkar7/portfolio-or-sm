@@ -1,0 +1,85 @@
+{
+ "colours": {
+  "yellow": "#FFD447",
+  "mint": "#8EE3C2",
+  "lilac": "#C5B8FF",
+  "salmon": "#FF9E8A",
+  "sky": "#8CCBFF"
+ },
+ "tagline": "Final-year CSE student in Vadodara building ML models and the backends that serve them.",
+ "projects": [
+  {
+   "slug": "teamsheet",
+   "name": "Teamsheet",
+   "description": "Premier League forecasting app: match probabilities, projected lineups and player impact, live on the web.",
+   "colour": "mint",
+   "image": "/images/projects/teamsheet/home.png"
+  },
+  {
+   "slug": "microalgae-segmentation",
+   "name": "Microalgae cell segmentation",
+   "description": "Research Fellow on a CICS-funded research project that segments and counts cells in dense Chlorella microscope images.",
+   "colour": "sky"
+  },
+  {
+   "slug": "cadence",
+   "name": "Cadence",
+   "description": "AIoT sensor glove for table tennis: classifies strokes live in the browser and doubles as a game controller.",
+   "colour": "salmon",
+   "image": "/images/projects/cadence/live-classification.png"
+  },
+  {
+   "slug": "sourcehunt",
+   "name": "SourceHunt",
+   "description": "Two AI agents that find manufacturers in an Indian city and check their certificate claims against public registries.",
+   "colour": "lilac",
+   "image": "/images/projects/sourcehunt/results.jpg"
+  },
+  {
+   "slug": "mlops-telco-churn",
+   "name": "MLOps Pipeline (Telco Churn)",
+   "description": "End-to-end MLOps pipeline for customer churn: training, a quality gate, a model registry, serving, drift monitoring and retraining, wired into one flow.",
+   "colour": "yellow",
+   "image": "/images/projects/telco-churn/prefect_pipeline_dashboard.png"
+  },
+  {
+   "slug": "gniem",
+   "name": "GNIEM",
+   "description": "Global News Intelligence & Event Monitoring - a geopolitical dashboard built on GDELT, one place for every event.",
+   "colour": "sky",
+   "image": "/images/projects/gniem/dashboard-1.png"
+  },
+  {
+   "slug": "salvus",
+   "name": "SALVUS",
+   "description": "Real-time safety monitor that turns ordinary CCTV or webcam feeds into live alerts for falls, fights, weapons, fire and silent help signals.",
+   "colour": "mint"
+  },
+  {
+   "slug": "vizzy",
+   "name": "Vizzy",
+   "description": "Streamlit-powered data visualization and cleaning dashboard with automated quality scoring and Gemini LLM-powered business insights.",
+   "colour": "lilac",
+   "image": "/images/projects/vizzy/analysis-dashboard.png"
+  },
+  {
+   "slug": "clustr",
+   "name": "CLUSTR",
+   "description": "Offline photo gallery that groups faces and lets you search your photos by text or by another image.",
+   "colour": "salmon"
+  },
+  {
+   "slug": "atlas",
+   "name": "Atlas",
+   "description": "Geographical memory journal mobile app that lets users map, tag, and preserve personal life events with automated weather logging.",
+   "colour": "yellow",
+   "image": "/images/projects/atlas/homepage.jpg"
+  },
+  {
+   "slug": "transliterator",
+   "name": "Roman Hindi to Devanagari",
+   "description": "Character-level seq2seq model, trained from scratch, that turns phonetically typed Hindi into Devanagari.",
+   "colour": "lilac"
+  }
+ ]
+}

@@ -1,0 +1,134 @@
+{
+ "/images/chopper.webp": [
+  480,
+  472
+ ],
+ "/images/kitty.webp": [
+  376,
+  480
+ ],
+ "/images/projects/atlas/homepage.webp": [
+  720,
+  1600
+ ],
+ "/images/projects/atlas/memories_list_page.webp": [
+  720,
+  1600
+ ],
+ "/images/projects/atlas/search_page.webp": [
+  720,
+  1600
+ ],
+ "/images/projects/atlas/sidemenu_page.webp": [
+  720,
+  1600
+ ],
+ "/images/projects/cadence/live-classification.webp": [
+  1440,
+  945
+ ],
+ "/images/projects/cadence/recording.webp": [
+  1500,
+  1000
+ ],
+ "/images/projects/cadence/table-tennis-game.webp": [
+  1440,
+  860
+ ],
+ "/images/projects/cadence/wiring-diagram.webp": [
+  1024,
+  763
+ ],
+ "/images/projects/gniem/dashboard-1.webp": [
+  1600,
+  900
+ ],
+ "/images/projects/gniem/dashboard-2.webp": [
+  1600,
+  900
+ ],
+ "/images/projects/gniem/events-map.webp": [
+  1600,
+  900
+ ],
+ "/images/projects/gniem/sidebar-1.webp": [
+  1600,
+  900
+ ],
+ "/images/projects/gniem/sidebar-2.webp": [
+  1600,
+  900
+ ],
+ "/images/projects/sourcehunt/recommendation.webp": [
+  1600,
+  853
+ ],
+ "/images/projects/sourcehunt/results.webp": [
+  1600,
+  850
+ ],
+ "/images/projects/sourcehunt/search-progress.webp": [
+  1600,
+  854
+ ],
+ "/images/projects/teamsheet/expected-xi.webp": [
+  860,
+  1190
+ ],
+ "/images/projects/teamsheet/explorer.webp": [
+  1600,
+  1000
+ ],
+ "/images/projects/teamsheet/fixtures.webp": [
+  1600,
+  1000
+ ],
+ "/images/projects/teamsheet/home.webp": [
+  1600,
+  1000
+ ],
+ "/images/projects/teamsheet/predictor.webp": [
+  1600,
+  1000
+ ],
+ "/images/projects/teamsheet/shot-map.webp": [
+  860,
+  965
+ ],
+ "/images/projects/telco-churn/mlflow_run_overview.webp": [
+  1600,
+  899
+ ],
+ "/images/projects/telco-churn/mlflow_runs.webp": [
+  1600,
+  900
+ ],
+ "/images/projects/telco-churn/prefect_pipeline_dashboard.webp": [
+  1600,
+  899
+ ],
+ "/images/projects/vizzy/ai-insights.webp": [
+  1600,
+  952
+ ],
+ "/images/projects/vizzy/analysis-dashboard.webp": [
+  1600,
+  952
+ ],
+ "/images/projects/vizzy/data-quality.webp": [
+  1600,
+  952
+ ],
+ "/images/projects/vizzy/distribution-analysis.webp": [
+  1600,
+  952
+ ],
+ "/images/projects/vizzy/main-interface.webp": [
+  1600,
+  952
+ ],
+ "/images/projects/vizzy/preprocessing.webp": [
+  1600,
+  952
+ ]
+}
