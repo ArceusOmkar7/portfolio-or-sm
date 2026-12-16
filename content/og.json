@@ -13,19 +13,25 @@
    "name": "Teamsheet",
    "description": "Premier League forecasting app: match probabilities, projected lineups and player impact, live on the web.",
    "colour": "mint",
+   "type": "ML",
+   "period": "Jul – Nov 2026",
    "image": "/images/projects/teamsheet/home.png"
   },
   {
    "slug": "microalgae-segmentation",
    "name": "Microalgae cell segmentation",
    "description": "Research Fellow on a CICS-funded research project that segments and counts cells in dense Chlorella microscope images.",
-   "colour": "sky"
+   "colour": "sky",
+   "type": "Research",
+   "period": "Aug 2025 – present"
   },
   {
    "slug": "cadence",
    "name": "Cadence",
    "description": "AIoT sensor glove for table tennis: classifies strokes live in the browser and doubles as a game controller.",
    "colour": "salmon",
+   "type": "AIoT",
+   "period": "Jul – Nov 2026",
    "image": "/images/projects/cadence/live-classification.png"
   },
   {
@@ -33,6 +39,8 @@
    "name": "SourceHunt",
    "description": "Two AI agents that find manufacturers in an Indian city and check their certificate claims against public registries.",
    "colour": "lilac",
+   "type": "Agents",
+   "period": "Jul – Nov 2026",
    "image": "/images/projects/sourcehunt/results.jpg"
   },
   {
@@ -40,6 +48,8 @@
    "name": "MLOps Pipeline (Telco Churn)",
    "description": "End-to-end MLOps pipeline for customer churn: training, a quality gate, a model registry, serving, drift monitoring and retraining, wired into one flow.",
    "colour": "yellow",
+   "type": "ML",
+   "period": "Jun 2026",
    "image": "/images/projects/telco-churn/prefect_pipeline_dashboard.png"
   },
   {
@@ -47,39 +57,50 @@
    "name": "GNIEM",
    "description": "Global News Intelligence & Event Monitoring - a geopolitical dashboard built on GDELT, one place for every event.",
    "colour": "sky",
+   "type": "Big Data",
+   "period": "Feb – May 2026",
    "image": "/images/projects/gniem/dashboard-1.png"
   },
   {
    "slug": "salvus",
    "name": "SALVUS",
    "description": "Real-time safety monitor that turns ordinary CCTV or webcam feeds into live alerts for falls, fights, weapons, fire and silent help signals.",
-   "colour": "mint"
+   "colour": "mint",
+   "type": "ML",
+   "period": "Sept 2025 – May 2026"
   },
   {
    "slug": "vizzy",
    "name": "Vizzy",
    "description": "Streamlit-powered data visualization and cleaning dashboard with automated quality scoring and Gemini LLM-powered business insights.",
    "colour": "lilac",
+   "type": "ML",
+   "period": "Mar 2026",
    "image": "/images/projects/vizzy/analysis-dashboard.png"
   },
   {
    "slug": "clustr",
    "name": "CLUSTR",
    "description": "Offline photo gallery that groups faces and lets you search your photos by text or by another image.",
-   "colour": "salmon"
+   "colour": "salmon",
+   "type": "ML",
+   "period": "Jun 2025 – Feb 2026"
   },
   {
    "slug": "atlas",
    "name": "Atlas",
    "description": "Geographical memory journal mobile app that lets users map, tag, and preserve personal life events with automated weather logging.",
    "colour": "yellow",
+   "type": "Full Stack",
    "image": "/images/projects/atlas/homepage.jpg"
   },
   {
    "slug": "transliterator",
    "name": "Roman Hindi to Devanagari",
    "description": "Character-level seq2seq model, trained from scratch, that turns phonetically typed Hindi into Devanagari.",
-   "colour": "lilac"
+   "colour": "lilac",
+   "type": "ML",
+   "period": "May 2026"
   }
  ]
 }

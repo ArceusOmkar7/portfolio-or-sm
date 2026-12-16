@@ -12,7 +12,8 @@ npm run dev     # builds, then previews at http://127.0.0.1:3124
 | `content/projects.mjs` | All project content. Edit here, then rebuild. |
 | `build.mjs` | Generates every page into `dist/`: home, projects list, one page per project, blog. |
 | `src/styles.css`, `src/app.js` | Styles, motion and behaviour (theme toggle, screenshot strip, lightbox, dialogs). Copied to `dist/assets/`. |
-| `tools/images.py` | WebP copies of screenshots, `content/image-sizes.json`, favicons, social preview cards in `public/og/`. |
+| `tools/images.py` | WebP copies of screenshots, `content/image-sizes.json`, `favicon.ico`. |
+| `tools/render.mjs` | Renders icons from `public/logo.svg` and the link-preview cards in `public/og/` with local Chrome. |
 | `public/` | Images and favicon, copied as-is into `dist/`. |
 | `vercel.json` | Vercel runs the build and serves `dist/` with clean URLs (`/projects/<slug>`). |
 

@@ -578,14 +578,14 @@ write(
     display: "browser",
   })
 )
-// Metadata for tools/images.py, which draws the social preview images.
+// Metadata for tools/render.mjs, which renders the social preview images.
 writeFileSync(
   join(root, "content", "og.json"),
   JSON.stringify(
     {
       colours: COLOURS,
       tagline: "Final-year CSE student in Vadodara building ML models and the backends that serve them.",
-      projects: projects.map((p) => ({ slug: p.slug, name: p.name, description: p.description, colour: p.colour, image: p.images[0]?.src })),
+      projects: projects.map((p) => ({ slug: p.slug, name: p.name, description: p.description, colour: p.colour, type: p.type, period: p.period, image: p.images[0]?.src })),
     },
     null,
     1
