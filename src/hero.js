@@ -17,6 +17,7 @@ export function startHero(hero) {
   const tabs = [...list.querySelectorAll(".hero-tab")]
   const panels = Object.fromEntries([...hero.querySelectorAll(".hero-panel")].map((p) => [p.dataset.key, p]))
   const keys = tabs.map((t) => t.dataset.key)
+  hero.classList.add("ready")
   let current = "me", queued = null, tl = null, object = null // object: the 3D side, once loaded
 
   /* ---------- The links become tabs ---------- */
@@ -79,9 +80,10 @@ export function startHero(hero) {
   /* ---------- Notes ---------- */
   const notes = {}
   const ARROWS = { me: { dx: 70, dy: 46 }, teamsheet: { dx: 62, dy: -46 }, cadence: { dx: 66, dy: 44 }, algae: { dx: 58, dy: -50 } }
+  const narrow = hero.clientWidth <= 720
   for (const k of keys) {
     const el = panels[k].querySelector(".hero-note")
-    notes[k] = { el, arrow: pen(el, "arrow", { ...ARROWS[k], width: 3 }) }
+    notes[k] = { el, arrow: pen(el, "arrow", { ...(narrow ? { dx: 44, dy: 34 } : ARROWS[k]), width: 3 }) }
     if (!calm) gsap.set(el, { scale: 0, autoAlpha: 0 })
   }
   const january = pen(panels.me.querySelector("[data-scribble-late]"), "underline")
@@ -163,9 +165,11 @@ export function startHero(hero) {
       const { heroObjects } = await import("./hero3d.js")
       await document.fonts?.load('800 100px "Bricolage Grotesque"').catch(() => {})
       const wait = introWait ? Math.max(0, 1420 + 350 - performance.now()) : 0
-      setTimeout(() => (object = heroObjects(hero, current)), wait)
+      await new Promise((r) => setTimeout(r, wait))
+      object = heroObjects(hero, current)
     } catch (err) {
       console.warn("3D is off:", err)
+      hero.classList.add("flat") // hides the notes that point at the objects
     }
   }
   const soon = () => ("requestIdleCallback" in window ? requestIdleCallback(load, { timeout: 1200 }) : setTimeout(load, 200))

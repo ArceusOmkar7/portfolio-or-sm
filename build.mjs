@@ -88,11 +88,11 @@ if(!calm&&"IntersectionObserver"in window){d.classList.add("js");setTimeout(func
 try{if(!sessionStorage.getItem("seen")&&!calm){d.classList.add("intro");setTimeout(function(){d.classList.remove("intro")},3200)}sessionStorage.setItem("seen","1")}catch(e){}
 var slug=function(u){return u&&(new URL(u,location.href).pathname.match(/^\\/projects\\/([^/]+)$/)||[])[1]};
 var mark=function(s){var e=document.querySelector('[data-grow="'+s+'"]');if(e)e.style.viewTransitionName="grow";return e};
-var clear=function(e,p){if(e)p.finally(function(){e.style.viewTransitionName=""})};
+var clear=function(e,p){if(e)p.catch(function(){}).then(function(){e.style.viewTransitionName=""})};
 addEventListener("pageswap",function(e){if(!e.viewTransition)return;var a=e.activation;if(!a||!a.entry)return;clear(mark(slug(a.entry.url)||slug(location.href)),e.viewTransition.finished)});
 addEventListener("pagereveal",function(e){if(!e.viewTransition)return;if(calm){e.viewTransition.skipTransition();return}
-d.classList.add("vt");var n=window.navigation&&navigation.activation,f=n&&n.from&&n.from.url;clear(mark(slug(location.href)||slug(f)),e.viewTransition.finished);
-e.viewTransition.finished.finally(function(){d.classList.remove("vt")})})})()`
+e.viewTransition.ready.catch(function(){});d.classList.add("vt");var n=window.navigation&&navigation.activation,f=n&&n.from&&n.from.url;clear(mark(slug(location.href)||slug(f)),e.viewTransition.finished);
+e.viewTransition.finished.catch(function(){}).then(function(){d.classList.remove("vt")})})})()`
 
 const FONTS = "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Outfit:wght@400..600&family=Gochi+Hand&display=swap"
 
@@ -211,7 +211,7 @@ const home = layout({
         ${img("/images/kitty.gif", "Jiji, the black cat from Kiki's Delivery Service, dozing on a shop counter, then sitting up to look around", { eager: true })}
       </div>
 
-      <section class="card c-yellow oss" data-r>
+      <section class="card c-salmon oss" data-r>
         <h2>Open source</h2>
         <p class="what">CKAN <span class="merged" data-scribble="circle">Merged</span></p>
         <p>Fixed stale search results in the open data platform behind data.gov and data.gov.uk.</p>

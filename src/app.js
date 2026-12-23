@@ -25,7 +25,7 @@ window.__up = true
     el.innerHTML = [...text].map((c) => {
       if (!/\d/.test(c)) return `<span aria-hidden="true">${c === "<" ? "&lt;" : c}</span>`
       const reel = Array.from({ length: 11 }, (_, k) => (Number(c) + k) % 10)
-      return `<span class="reel" aria-hidden="true" style="--d:${d++}"><i>${reel.map((n) => `<b>${n}</b>`).join("")}</i></span>`
+      return `<span class="reel" aria-hidden="true" style="--d:${d++}"><u>${c}</u><i>${reel.map((n) => `<b>${n}</b>`).join("")}</i></span>`
     }).join("")
     // It starts and ends on the same digit, one full turn apart, so the number is never wrong while it waits.
     whenSeen([el], () => el.querySelectorAll(".reel > i").forEach((i) => (i.style.transform = `translateY(-10em)`)), 0.6)

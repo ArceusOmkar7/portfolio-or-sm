@@ -81,7 +81,7 @@ export default function scenes({ esc, img, icon, socials, chips, roll, projects,
         <figure class="story-plot">
           <canvas aria-hidden="true"></canvas>
           <div class="dotplot">
-            <ol>${rows.map(([l, v, hi]) => `<li${hi ? ' class="hi"' : ""} style="--x:${X(v)}%"><span class="tag${v > 1.05 ? " left" : ""}"><b>${v}</b> ${esc(l)}</span></li>`).join("")}</ol>
+            <ol>${rows.map(([l, v, hi]) => `<li${hi ? ' class="hi"' : ""} style="--x:${X(v)}%"><i></i><span class="tag${v > 1.05 ? " left" : ""}"><b>${v}</b> ${esc(l)}</span></li>`).join("")}</ol>
             <div class="dotplot-axis" aria-hidden="true">${[1, 1.02, 1.04, 1.06, 1.08, 1.1].map((t) => `<span style="--x:${X(t)}%">${t.toFixed(2)}</span>`).join("")}</div>
             <figcaption>Win/draw/loss log loss on the same 380 matches. Further left is better. Zoomed in: the axis starts at 1.00, not zero.</figcaption>
           </div>

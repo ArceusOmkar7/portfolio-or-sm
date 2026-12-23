@@ -27,7 +27,12 @@ export async function startLab(el) {
     b.className = s.ok ? "" : "miss"
     b.setAttribute("aria-pressed", "false")
     b.setAttribute("aria-label", `Play ${NAMES[s.label].toLowerCase()} stroke, model said ${NAMES[s.guess].toLowerCase()}`)
-    b.addEventListener("click", () => play(s))
+    b.addEventListener("click", () => {
+      play(s)
+      // On a phone the squares and the glove don't fit on one screen: go to the glove.
+      const v = el.querySelector(".lab-view"), top = v.getBoundingClientRect().top
+      if (top > innerHeight * 0.55) v.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" })
+    })
     s.button = b
     el.querySelector(`[data-label="${s.label}"] .lab-cells`).append(b)
   })
@@ -60,12 +65,12 @@ export async function startLab(el) {
   const m = new THREE.Object3D()
 
   /* ---------- 3D ---------- */
+  const host = el.querySelector(".lab-stage")
   let stage = null, scene3d = null
   const inner = new THREE.Group(), eye = new THREE.Vector3(0, 0, -0.2), arm = new THREE.Group(), cur = new THREE.Quaternion(), aim = new THREE.Quaternion(), tip = new THREE.Vector3()
   let trail, pts = []
   const spin = { x: 0, y: 0, tx: 0, ty: 0 }
   try {
-    const host = el.querySelector(".lab-stage")
     host.classList.add("ready")
     const view = new THREE.Group(), hand = buildHand()
     attachPaddle(hand.model, buildPaddle())
@@ -93,6 +98,7 @@ export async function startLab(el) {
   } catch (err) {
     console.warn("3D is off:", err)
     el.querySelector(".lab-stage").classList.remove("ready")
+    el.classList.add("flat")
     if (stage) stage.frozen = true
     stage = null
   }
@@ -101,9 +107,10 @@ export async function startLab(el) {
   speedBtn.addEventListener("click", () => {
     real = !real
     speedBtn.textContent = real ? "Real speed" : "Slow motion"
+    speedBtn.setAttribute("aria-label", `${speedBtn.textContent}, change playback speed`)
     if (now) play(now)
   })
-  speedBtn.setAttribute("aria-label", "Change playback speed")
+  speedBtn.setAttribute("aria-label", "Slow motion, change playback speed")
 
   function play(s) {
     quats(s)
@@ -141,7 +148,7 @@ export async function startLab(el) {
     scene3d.rotation.set(0.38 + spin.x, -0.35 + spin.y, 0)
     eye.lerp(now?.mid || eye, dt ? 1 - Math.exp(-dt * 6) : 1)
     inner.position.copy(eye).negate()
-    scene3d.position.y = -0.035
+    scene3d.position.set(0, -0.06, -0.32 * Math.max(0, 1.5 - host.clientWidth / (host.clientHeight || 1))) // step back on narrow screens
     /* The blade's path, as beads that thin out behind it */
     if (dt && now && at > 0 && at < n) {
       blade(arm.quaternion, tip)
@@ -185,5 +192,5 @@ export async function startLab(el) {
   }
   new ResizeObserver(() => now && drawTrace()).observe(trace)
 
-  whenSeen([el.querySelector(".lab-view")], () => now || play(strokes[0]), 0.4)
+  whenSeen([el.querySelector(".lab-view")], () => now || play(strokes.filter((s) => s.label === "backhand_drive")[1]), 0.4)
 }

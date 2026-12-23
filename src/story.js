@@ -12,7 +12,7 @@ const outCubic = (t) => 1 - (1 - t) ** 3
 const inOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2)
 const mix = (a, b, t) => a + (b - a) * t
 const INK = "#17181e"
-const BLEED = [48, 140] // px the canvas sticks out of the plot, see scenes.css
+const BLEED = [48, 260] // px the canvas sticks out of the plot, see scenes.css
 
 export function startStory(el) {
   if (!el || calm) return // the static card already shows the result
@@ -55,7 +55,7 @@ export function startStory(el) {
       for (let r = 0; r < ROUNDS; r++) for (let q = 0; q < GAMES; q++) { const i = k * PER + r * GAMES + q; X[i] = bx + (r + 0.5) * unit; Y[i] = by + (q + 0.5) * unit }
     }
     const big = Math.min(W / ROUNDS, (H * 0.8) / GAMES), sx = (W - big * ROUNDS) / 2, sy = (H - big * GAMES) / 2
-    const lh = list.getBoundingClientRect(), ch = canvas.getBoundingClientRect(), rowH = lh.height / 4, top = lh.top - ch.top - BLEED[1]
+    const rowH = list.offsetHeight / 4, top = list.offsetTop
     L = { unit, X, Y, labels, big, sx, sy, rowH, top, pileR: Math.min(rowH * 0.36, W * 0.065, 44) }
     last = -1
     draw()

@@ -67,6 +67,7 @@ img { display: block; max-width: 100%; height: auto; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 ul { list-style: none; }
+[hidden] { display: none !important; }
 h1, h2, h3 { font-family: var(--font-display); font-weight: 750; line-height: 1.05; letter-spacing: -0.02em; }
 code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 0.85em; padding: 0.1em 0.35em; border-radius: 6px; background: color-mix(in srgb, currentColor 10%, transparent); }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 6px; }
@@ -384,8 +385,10 @@ html.vt .p-head, html.vt .page-head { animation: none; }
   a.card:hover .cta > .roll::after { transform: none; transition: transform 700ms var(--expo) 120ms; }
 }
 /* Digits that roll into place (src/app.js wraps each digit in a .reel). */
-.reel { display: inline-block; height: 1em; line-height: 1; overflow: hidden; overflow: clip; vertical-align: -0.08em; }
-.reel > i { display: block; font-style: normal; transition: transform calc(1100ms + var(--d, 0) * 130ms) var(--expo-io); }
+/* The hidden digit gives each reel its final width, so the number is spaced like normal text. */
+.reel { position: relative; display: inline-block; height: 1em; line-height: 1; clip-path: inset(0 -0.25em); vertical-align: top; }
+.reel u { visibility: hidden; text-decoration: none; }
+.reel > i { position: absolute; inset: 0 -0.3em auto; text-align: center; display: block; font-style: normal; transition: transform calc(1100ms + var(--d, 0) * 130ms) var(--expo-io); }
 .reel > i > b { display: block; height: 1em; font-weight: inherit; }
 
 /* Pen marks (src/app.js draws them): the line draws, its text pops in after. */
