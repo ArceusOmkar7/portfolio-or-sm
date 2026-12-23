@@ -46,7 +46,7 @@
   {
    "slug": "mlops-telco-churn",
    "name": "MLOps Pipeline (Telco Churn)",
-   "description": "End-to-end MLOps pipeline for customer churn: training, a quality gate, a model registry, serving, drift monitoring and retraining, wired into one flow.",
+   "description": "End-to-end MLOps pipeline for customer churn: training, a quality gate, a model registry, serving and drift checks, wired into one flow.",
    "colour": "yellow",
    "type": "ML",
    "period": "Jun 2026",

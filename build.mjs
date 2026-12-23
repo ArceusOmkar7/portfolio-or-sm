@@ -9,6 +9,7 @@ import { createServer } from "node:http"
 import { dirname, extname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import projects from "./content/projects.mjs"
+import makeScenes from "./scenes.mjs"
 
 const root = dirname(fileURLToPath(import.meta.url))
 const out = join(root, "dist")
@@ -26,6 +27,9 @@ const SOCIAL = {
   linkedin: "https://www.linkedin.com/in/omkar-mahindrakar",
   x: "https://x.com/mightbeomkar",
 }
+// Where "contact me" goes. Set email (and a resume PDF path under public/, e.g. "/resume.pdf") to show them everywhere;
+// while they are empty the contact buttons open LinkedIn and no resume button is drawn.
+const CONTACT = { email: "", resume: "" }
 // Card colours. Keep in step with the --c-* variables in src/styles.css (used for the social images).
 const COLOURS = { yellow: "#FFD447", mint: "#8EE3C2", lilac: "#C5B8FF", salmon: "#FF9E8A", sky: "#8CCBFF" }
 
@@ -64,22 +68,35 @@ const socials = (cls = "socials") => `<div class="${cls}">
   <a href="${SOCIAL.x}" target="_blank" rel="noopener me" aria-label="X (Twitter)">${icon.x}</a>
 </div>`
 
+// A label that rolls up and is replaced by its own copy on hover (CSS only; the copy is a pseudo-element).
+const roll = (t) => `<span class="roll" data-t="${esc(t)}"><span>${esc(t)}</span></span>`
 const chips = (tags) => `<ul class="chips">${tags.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`
-// The same view-transition-name on a project's card title and its page title makes the title glide
-// between the two pages during navigation.
-const vtName = (slug) => `style="view-transition-name: p-${slug}"`
+
+const scene = makeScenes({ esc, img, icon, socials, chips, roll, projects, CONTACT, SOCIAL })
 
 // ---------- Page shell ----------
-// The inline script runs before first paint: it applies the saved theme (or the device's), and on
-// the first page of a browser session adds the `intro` class that plays the CSS loader.
+// The inline script runs before first paint. It applies the saved theme (or the device's), and:
+//   js        scroll reveals may hide things (removed again if app.js has not started within 4 s)
+//   intro     first page of a browser session: plays the CSS loader
+//   vt        this page is arriving through a view transition: five colour columns sweep across, and the card that was
+//             clicked grows into the page header (or shrinks back into its card)
 const headScript = `(function(){var d=document.documentElement,t;try{t=localStorage.getItem("theme")}catch(e){}
 if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
 if(t==="dark")d.classList.add("dark");
-try{if(!sessionStorage.getItem("seen")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("intro");setTimeout(function(){d.classList.remove("intro")},3200)}sessionStorage.setItem("seen","1")}catch(e){}})()`
+var calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+if(!calm&&"IntersectionObserver"in window){d.classList.add("js");setTimeout(function(){window.__up||d.classList.remove("js")},4000)}
+try{if(!sessionStorage.getItem("seen")&&!calm){d.classList.add("intro");setTimeout(function(){d.classList.remove("intro")},3200)}sessionStorage.setItem("seen","1")}catch(e){}
+var slug=function(u){return u&&(new URL(u,location.href).pathname.match(/^\\/projects\\/([^/]+)$/)||[])[1]};
+var mark=function(s){var e=document.querySelector('[data-grow="'+s+'"]');if(e)e.style.viewTransitionName="grow";return e};
+var clear=function(e,p){if(e)p.finally(function(){e.style.viewTransitionName=""})};
+addEventListener("pageswap",function(e){if(!e.viewTransition)return;var a=e.activation;if(!a||!a.entry)return;clear(mark(slug(a.entry.url)||slug(location.href)),e.viewTransition.finished)});
+addEventListener("pagereveal",function(e){if(!e.viewTransition)return;if(calm){e.viewTransition.skipTransition();return}
+d.classList.add("vt");var n=window.navigation&&navigation.activation,f=n&&n.from&&n.from.url;clear(mark(slug(location.href)||slug(f)),e.viewTransition.finished);
+e.viewTransition.finished.finally(function(){d.classList.remove("vt")})})})()`
 
-const FONTS = "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Outfit:wght@400..600&display=swap"
+const FONTS = "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Outfit:wght@400..600&family=Gochi+Hand&display=swap"
 
-function layout({ title, description, path, body, og = "/og/home.png", jsonld = [], type = "website", robots = "index, follow, max-image-preview:large" }) {
+function layout({ title, description, path, body, og = "/og/home.png", jsonld = [], scripts = [], receipt = false, type = "website", robots = "index, follow, max-image-preview:large" }) {
   const url = SITE + path
   return `<!doctype html>
 <html lang="en-IN">
@@ -112,11 +129,14 @@ function layout({ title, description, path, body, og = "/og/home.png", jsonld = 
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <script>${headScript}</script>
+<script src="/assets/app.js" type="module"></script>
+${scripts.map((f) => `<script src="/assets/${f}" type="module"></script>`).join("\n")}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${FONTS}" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="${FONTS}"></noscript>
 <link rel="stylesheet" href="/assets/styles.css">
+<link rel="stylesheet" href="/assets/scenes.css">
 ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join("\n")}
 </head>
 <body>
@@ -124,8 +144,8 @@ ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</sc
 <header class="site-head">
   <a class="mark" href="/" aria-label="${NAME}, home">${LOGO}</a>
   <nav aria-label="Main">
-    <a href="/projects"${path.startsWith("/projects") ? ' aria-current="page"' : ""}>Projects</a>
-    <a href="/blog"${path === "/blog" ? ' aria-current="page"' : ""}>Blog</a>
+    <a href="/projects"${path.startsWith("/projects") ? ' aria-current="page"' : ""}>${roll("Projects")}</a>
+    <a href="/blog"${path === "/blog" ? ' aria-current="page"' : ""}>${roll("Blog")}</a>
   </nav>
   <div class="theme" role="group" aria-label="Colour theme">
     <button type="button" data-mode="light" aria-label="Light theme" aria-pressed="false">${icon.light}</button>
@@ -133,12 +153,14 @@ ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</sc
   </div>
 </header>
 ${body}
+${receipt ? scene.receipt : ""}
 <footer class="site-foot">
   <p>© ${new Date().getFullYear()} ${NAME}, Vadodara, India</p>
+  ${receipt ? "" : `<p class="foot-hi">Looking for an ML or backend intern from January 2027? ${scene.contactBtn()}${scene.resumeBtn}</p>`}
   ${socials()}
 </footer>
 <div class="intro-screen" aria-hidden="true"><div class="intro-tiles">${["o", "m", "k", "a", "r"].map((l, i) => `<span style="--i:${i}">${l}</span>`).join("")}</div></div>
-<script src="/assets/app.js" defer></script>
+<div class="sweep" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 </body>
 </html>
 `
@@ -163,9 +185,6 @@ const crumbs = (items) => ({
 })
 
 // ---------- Home ----------
-const showcase = projects[0]
-const research = projects.find((p) => p.type === "Research")
-const others = projects.filter((p) => p !== showcase)
 const home = layout({
   title: `${NAME} | ML / AI and backend engineer`,
   description:
@@ -175,81 +194,53 @@ const home = layout({
     { "@context": "https://schema.org", "@type": "ProfilePage", url: SITE + "/", mainEntity: person },
     { "@context": "https://schema.org", "@type": "WebSite", url: SITE + "/", name: NAME, author: { "@id": `${SITE}/#person` } },
   ],
-  body: `<main id="main" class="wrap home">
-  <div class="bento">
-    <section class="card c-yellow hero" style="--i:0">
-      <div class="hero-top">
-        <p class="hello">Hi, I'm</p>
+  scripts: ["home.js"],
+  receipt: true,
+  body: `<main id="main" class="home">
+  <div class="wrap">
+    ${scene.hero}
+    <div class="bento">
+      <section class="card c-lilac about" data-r>
+        <h2>About</h2>
+        <p class="big">I like ML and deep learning, and I like shipping things people can actually open. While the models train, I watch anime.</p>
+        <p>Off the keyboard: three-time university <button type="button" class="ball-btn" data-ball>table tennis</button> gold medalist.</p>
         <span class="age" title="Age">20</span>
-      </div>
-      <h1>Omkar<br>Mahindrakar</h1>
-      <p class="role">I build ML models and the backends that serve them.</p>
-      <p class="sub">Final-year CSE at Navrachana University, Vadodara. Looking for a 6-month internship from January 2027.</p>
-      ${socials("socials big")}
-    </section>
+      </section>
 
-    <div class="card kitty" style="--i:1">
-      ${img("/images/kitty.gif", "Pixel-art cat sitting among green leaves", { eager: true })}
+      <div class="card kitty" data-r>
+        ${img("/images/kitty.gif", "Jiji, the black cat from Kiki's Delivery Service, dozing on a shop counter, then sitting up to look around", { eager: true })}
+      </div>
+
+      <section class="card c-yellow oss" data-r>
+        <h2>Open source</h2>
+        <p class="what">CKAN <span class="merged" data-scribble="circle">Merged</span></p>
+        <p>Fixed stale search results in the open data platform behind data.gov and data.gov.uk.</p>
+        <button type="button" class="cta" data-open="oss-dialog" aria-haspopup="dialog">${roll("What I changed")} ${icon.arrow}</button>
+      </section>
     </div>
+  </div>
 
-    <section class="card c-lilac about" style="--i:2">
-      <h2>About</h2>
-      <p>I like ML and deep learning, and I like shipping things people can actually open. While the models train, I watch anime.</p>
-      <p>Off the keyboard: three-time university table tennis gold medalist.</p>
-    </section>
+  ${scene.story}
 
-    <a class="card c-${showcase.colour} showcase" href="/projects/${showcase.slug}" style="--i:3">
-      <div class="showcase-text">
-        <p class="kicker">Featured project${showcase.url ? ` <span class="live"><i></i>Live</span>` : ""}</p>
-        <h2 ${vtName(showcase.slug)}>${esc(showcase.name)}</h2>
-        <p>${esc(showcase.description)}</p>
-        ${chips(showcase.tags.slice(0, 5))}
-        ${
-          showcase.stats
-            ? `<dl class="mini-stats">${showcase.stats
-                .slice(0, 3)
-                .map(([v, l]) => `<div><dt>${esc(l)}</dt><dd>${esc(v)}</dd></div>`)
-                .join("")}</dl>`
-            : ""
-        }
-        <span class="cta">Read the case study ${icon.arrow}</span>
-      </div>
-      <div class="showcase-shots" aria-hidden="true">
-        ${img(showcase.images[1].src, "", { sizesAttr: "320px" })}
-        ${img(showcase.images[0].src, "", { sizesAttr: "320px" })}
-      </div>
-    </a>
+  <div class="wrap">
+    ${scene.lab()}
+    ${scene.tiles()}
 
-    ${
-      research
-        ? `<a class="card c-${research.colour} research" href="/projects/${research.slug}" style="--i:4">
-      <h2>Research</h2>
-      <p class="what">${esc(research.role)}, ${esc(research.period)}</p>
-      <p>Segmenting and counting cells in dense <i>Chlorella</i> microscope images with YOLOv11-seg. Tiling took mask mAP@50 from 0.591 to 0.944.</p>
-      <span class="cta">More ${icon.arrow}</span>
-    </a>`
-        : ""
-    }
+    <div class="bento more">
+      <section class="card c-paper all" data-r>
+        <h2><a href="/projects">All projects <span class="count">${projects.length}</span></a></h2>
+        <ul class="names">
+          ${projects.map((p) => `<li><a href="/projects/${p.slug}" class="c-${p.colour}" data-grow="${p.slug}"><b>${esc(p.name)}</b><span>${esc(p.type)}</span></a></li>`).join("\n          ")}
+        </ul>
+      </section>
 
-    <section class="card c-salmon oss" style="--i:5">
-      <h2>Open source</h2>
-      <p class="what">CKAN <span class="merged">Merged</span></p>
-      <p>Fixed stale search results in the open data platform behind data.gov and data.gov.uk.</p>
-      <button type="button" class="cta" data-open="oss-dialog" aria-haspopup="dialog">What I changed ${icon.arrow}</button>
-    </section>
-
-    <section class="card c-paper all" style="--i:6">
-      <h2><a href="/projects">All projects <span class="count">${projects.length}</span></a></h2>
-      <ul class="names">
-        ${others.map((p) => `<li><a href="/projects/${p.slug}" class="dot-${p.colour}">${esc(p.name)}</a></li>`).join("\n        ")}
-      </ul>
-    </section>
-
-    <a class="card c-paper blog-card" href="/blog" style="--i:7">
-      <h2>Blog</h2>
-      <p>First posts are being written.</p>
-      <span class="cta">Peek ${icon.arrow}</span>
-    </a>
+      <a class="card c-lilac blog-card" href="/blog" data-r>
+        <h2>Blog</h2>
+        <p>First posts are being written.</p>
+        <div class="scrawl" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <span class="cta">${roll("Peek")} ${icon.arrow}</span>
+      </a>
+    </div>
   </div>
 </main>
 
@@ -288,10 +279,10 @@ const home = layout({
 })
 
 // ---------- Projects list ----------
-const projectCard = (p, i, wide) => `<a href="/projects/${p.slug}" class="card c-${p.colour} pcard${wide ? " wide" : ""}" style="--i:${i}">
+const projectCard = (p, i, wide) => `<a href="/projects/${p.slug}" class="card c-${p.colour} pcard${wide ? " wide" : ""}" data-r data-grow="${p.slug}">
         <div class="pcard-text">
           <p class="meta"><span class="type">${esc(p.type)}</span>${p.period ? `<span>${esc(p.period)}</span>` : ""}</p>
-          <h2 ${vtName(p.slug)}>${esc(p.name)}</h2>
+          <h2>${esc(p.name)}</h2>
           <p class="desc">${esc(p.description)}</p>
           ${chips(p.tags.slice(0, wide ? 8 : 4))}
         </div>
@@ -377,9 +368,19 @@ function gallery(p) {
 // by search engines and screen readers) instead of screenshots of plots.
 function figure(f) {
   const head = `<figcaption><strong>${esc(f.title)}</strong>${f.note ? `<span>${esc(f.note)}</span>` : ""}</figcaption>`
+  // Values too close together for bars from zero: a dot on a zoomed axis, which must say that it is zoomed.
+  if (f.kind === "dots") {
+    const [lo, hi] = f.axis
+    const x = (v) => `--x:${(((v - lo) / (hi - lo)) * 100).toFixed(2)}%`
+    const ticks = Array.from({ length: 6 }, (_, i) => lo + ((hi - lo) * i) / 5)
+    return `<figure class="fig dotplot still">${head}
+        <ol>${f.rows.map(([label, v, on]) => `<li${on ? ' class="hi"' : ""} style="${x(v)}"><i></i><span class="tag${(v - lo) / (hi - lo) > 0.5 ? " left" : ""}"><b>${v}</b> ${esc(label)}</span></li>`).join("")}</ol>
+        <div class="dotplot-axis" aria-hidden="true">${ticks.map((t) => `<span style="${x(t)}">${t.toFixed(2)}</span>`).join("")}</div>
+      </figure>`
+  }
   if (f.kind === "bars") {
     const max = Math.max(...f.rows.map((r) => r[1]))
-    return `<figure class="fig bars">${head}
+    return `<figure class="fig bars" data-r="draw">${head}
         <table><tbody>${f.rows
           .map(
             ([label, v, hi]) =>
@@ -396,7 +397,7 @@ function figure(f) {
   }
   if (f.kind === "matrix") {
     return `<figure class="fig">${head}
-        <div class="table-scroll"><table class="matrix"><thead><tr><th scope="col"><span>true ↓ / predicted →</span></th>${f.labels
+        <div class="table-scroll"><table class="matrix" data-r="draw"><thead><tr><th scope="col"><span>true ↓ / predicted →</span></th>${f.labels
           .map((l) => `<th scope="col">${esc(l)}</th>`)
           .join("")}</tr></thead>
         <tbody>${f.rows
@@ -445,6 +446,7 @@ function projectPage(p, i) {
     title: `${p.name}: ${p.type === "Research" ? "research" : "project"} by ${NAME}`,
     description: p.description,
     path: `/projects/${p.slug}`,
+    scripts: p.demo ? ["demo.js"] : [],
     og: `/og/${p.slug}.png`,
     type: "article",
     jsonld: [
@@ -465,8 +467,8 @@ function projectPage(p, i) {
     body: `<main id="main" class="wrap detail">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/projects">${icon.prev}Projects</a></nav>
   <article>
-    <header class="card c-${p.colour} p-head">
-      <h1 ${vtName(p.slug)}>${esc(p.name)}</h1>
+    <header class="card c-${p.colour} p-head" data-grow="${p.slug}">
+      <h1>${esc(p.name)}</h1>
       <p class="p-desc">${esc(p.description)}</p>
       <dl class="facts">
         ${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("\n        ")}
@@ -474,7 +476,7 @@ function projectPage(p, i) {
       ${
         links.length
           ? `<div class="p-links">${links
-              .map((l) => `<a class="btn${l.primary ? " primary" : ""}" href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)} ${icon.ext}</a>`)
+              .map((l) => `<a class="btn${l.primary ? " primary" : ""}" href="${esc(l.href)}" target="_blank" rel="noopener">${roll(l.label)} ${icon.ext}</a>`)
               .join("")}</div>`
           : ""
       }
@@ -483,12 +485,13 @@ function projectPage(p, i) {
     ${
       p.stats?.length
         ? `<dl class="stats">
-      ${p.stats.map(([v, l]) => `<div class="card c-paper"><dt>${esc(l)}</dt><dd>${esc(v)}</dd></div>`).join("\n      ")}
+      ${p.stats.map(([v, l]) => `<div class="card c-paper" data-r><dt>${esc(l)}</dt><dd data-roll>${esc(v)}</dd></div>`).join("\n      ")}
     </dl>`
         : ""
     }
 
     ${gallery(p)}
+    ${p.demo ? `<div class="p-demo">${scene[p.demo](true)}</div>` : ""}
 
     <div class="card c-paper p-body">
       ${SECTIONS.filter(([k]) => p[k])
@@ -605,6 +608,8 @@ if (process.argv.includes("--serve")) {
     ".png": "image/png",
     ".webp": "image/webp",
     ".ico": "image/x-icon",
+    ".json": "application/json",
+    ".bin": "application/octet-stream",
     ".xml": "application/xml",
     ".txt": "text/plain",
     ".webmanifest": "application/manifest+json",

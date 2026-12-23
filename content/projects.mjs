@@ -8,7 +8,8 @@
 //   colour: "yellow" | "mint" | "lilac" | "salmon" | "sky" (card and header colour)
 //   period?, team?, role?, url? (live demo), github?, links? ({ label, href }[]): omit to hide
 //   stats?: [value, label][], the key numbers shown at the top of the project page
-//   figures?: charts drawn in HTML (no metric screenshots): kind "bars" | "table" | "matrix" | "flow"; see build.mjs figure()
+//   figures?: charts drawn in HTML (no metric screenshots): kind "bars" | "dots" (zoomed axis) | "table" | "matrix" | "flow"; see build.mjs figure()
+//   demo?: interactive scene from scenes.mjs shown on the project page: "lab" (Cadence strokes) | "tiles" (microalgae)
 //   problem, what, techDecisions, results: the sections of the project page (any can be omitted)
 //   The first project is the home page showcase.
 
@@ -18,9 +19,10 @@ const projects = [
     slug: "teamsheet",
     figures: [
       {
-        kind: "bars",
+        kind: "dots",
+        axis: [1, 1.1],
         title: "Match forecasts, all 380 games of 2025/26",
-        note: "Win/draw/loss log loss, lower is better; bars start at zero. Retrospective check, not an untouched holdout. Teamsheet minus market: +0.0016 (paired bootstrap 95% CI -0.0099 to +0.0124), so no demonstrated market edge.",
+        note: "Win/draw/loss log loss; further left is better. Zoomed in: the axis starts at 1.00, not zero. Retrospective check, not an untouched holdout. Teamsheet minus market: +0.0016 (paired bootstrap 95% CI -0.0099 to +0.0124), so no demonstrated market edge.",
         rows: [
           ["Uniform probabilities", 1.0986],
           ["My earlier ML ensemble", 1.0402],
@@ -75,6 +77,7 @@ const projects = [
   },
   {
     slug: "microalgae-segmentation",
+    demo: "tiles",
     name: "Microalgae cell segmentation",
     description:
       "Research Fellow on a CICS-funded research project that segments and counts cells in dense Chlorella microscope images.",
@@ -102,6 +105,7 @@ const projects = [
   },
   {
     slug: "cadence",
+    demo: "lab",
     figures: [
       {
         kind: "matrix",
@@ -176,7 +180,7 @@ const projects = [
     colour: "yellow",
     name: "MLOps Pipeline (Telco Churn)",
     description:
-      "End-to-end MLOps pipeline for customer churn: training, a quality gate, a model registry, serving, drift monitoring and retraining, wired into one flow.",
+      "End-to-end MLOps pipeline for customer churn: training, a quality gate, a model registry, serving and drift checks, wired into one flow.",
     images: [
       { src: "/images/projects/telco-churn/prefect_pipeline_dashboard.png", caption: "Prefect flow run of the whole pipeline" },
       { src: "/images/projects/telco-churn/mlflow_runs.png", caption: "MLflow experiment runs" },
@@ -188,11 +192,11 @@ const projects = [
     team: "Solo",
     github: "https://github.com/ArceusOmkar7/telco-churn-pipeline",
     problem:
-      "Most churn-prediction demos stop at a Jupyter notebook with a decent AUC. The real gap is everything around the model: no experiment tracking, no automated quality gate before deploying, no way to know when the model has gone stale, and no repeatable retrain path once new data shows up.",
+      "Most churn-prediction demos stop at a Jupyter notebook with a decent AUC. The real gap is everything around the model: no experiment tracking, no automated quality gate before deploying, and no way to know when the data has drifted away from what the model was trained on.",
     what:
-      "A full MLOps pipeline — ingest (Kaggle download via kagglehub with schema/null/class-balance checks) → preprocess (encoding, scaling, stratified split, reference batch saved for drift baselines) → train (RandomForestClassifier with MLflow autologging) → evaluate (accuracy/F1/AUC computed independently as a quality gate, confusion matrix logged) → register (promoted to the MLflow Model Registry under a 'production' alias only if the gate passes) → serve (FastAPI /predict + /health, loading model and preprocessor together from the registry) → monitor (Evidently drift detection comparing a fixed reference batch against simulated production traffic) → auto-retrain if drift is flagged. Every step is wrapped as a Prefect task, so the whole thing runs as one orchestrated flow with retries and a visual dashboard.",
+      "A full MLOps pipeline — ingest (Kaggle download via kagglehub with schema/null/class-balance checks) → preprocess (encoding, scaling, stratified split, reference batch saved for drift baselines) → train (RandomForestClassifier with MLflow autologging) → evaluate (accuracy/F1/AUC computed independently as a quality gate, confusion matrix logged) → register (promoted to the MLflow Model Registry under a 'production' alias only if the gate passes) → serve (FastAPI /predict + /health, loading model and preprocessor together from the registry) → monitor (Evidently drift detection comparing a fixed reference batch against simulated production traffic). Every step is wrapped as a Prefect task, so the whole thing runs as one orchestrated flow with retries and a visual dashboard.",
     techDecisions:
-      "MLflow Model Registry using aliases (e.g. @production) instead of the deprecated stage-based API — cleaner promotion logic with no stage-lifecycle bookkeeping. Preprocessor is logged as an artifact inside the same MLflow run as the model, and the serving API pulls both from that same run_id — guarantees the API never loads a model paired with the wrong preprocessor. Evidently v0.7 requires wrapping data in Dataset.from_pandas() + an explicit DataDefinition instead of the old ColumnMapping, otherwise it silently tries to run NLP-style drift tests on numeric columns. A hard quality gate (accuracy ≥ 0.70, weighted F1 ≥ 0.65, AUC ≥ 0.75) blocks registration — retraining can never silently promote a worse model.",
+      "MLflow Model Registry using aliases (e.g. @production) instead of the deprecated stage-based API — cleaner promotion logic with no stage-lifecycle bookkeeping. Preprocessor is logged as an artifact inside the same MLflow run as the model, and the serving API pulls both from that same run_id — guarantees the API never loads a model paired with the wrong preprocessor. Evidently v0.7 requires wrapping data in Dataset.from_pandas() + an explicit DataDefinition instead of the old ColumnMapping, otherwise it silently tries to run NLP-style drift tests on numeric columns. A hard quality gate (accuracy ≥ 0.70, weighted F1 ≥ 0.65, AUC ≥ 0.75) blocks registration, so a worse model can never be promoted silently.",
     results:
       "Runs on the Kaggle Telco Customer Churn dataset (7,043 rows, 21 features, ~73/27 class split) handled via stratified splits and weighted F1. Full pipeline orchestrated by Prefect with automatic retries on flaky steps; CI runs 3 fully-mocked tests on every push with zero external dependencies (no live MLflow server, Kaggle credentials, or data files needed).",
   },
