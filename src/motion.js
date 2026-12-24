@@ -18,8 +18,8 @@ export function whenSeen(els, fn, amount = 0.2) {
 
 const wob = (seed) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5)
 const NS = "http://www.w3.org/2000/svg"
-/** A hand-drawn mark sized to the element: "underline", "circle" or "arrow" (dx, dy: where the arrow points, in px). */
-export function pen(el, kind, { dx = 80, dy = 40, width = 3.2, seed = 7 } = {}) {
+/** A hand-drawn mark sized to the element: "underline", "circle" or "arrow" (aim: returns { from, to }, two points in px from the corner of the element). */
+export function pen(el, kind, { aim, width = 3.2, seed = 7 } = {}) {
   const svg = document.createElementNS(NS, "svg")
   svg.setAttribute("class", "pen")
   svg.setAttribute("aria-hidden", "true")
@@ -43,8 +43,10 @@ export function pen(el, kind, { dx = 80, dy = 40, width = 3.2, seed = 7 } = {}) 
       const X = w * 0.13 + 6, Y = h * 0.3 + 5
       add(`M${f(w * 0.3)} ${f(-Y * 0.75)} C${f(-X * 1.5)} ${f(-Y * 0.6)} ${f(-X * 1.3)} ${f(h + Y * 0.8)} ${f(w * 0.45)} ${f(h + Y)} C${f(w + X * 1.6)} ${f(h + Y * 1.1)} ${f(w + X * 1.5)} ${f(-Y)} ${f(w * 0.55)} ${f(-Y)} C${f(w * 0.3)} ${f(-Y * 1.1)} ${f(w * 0.05)} ${f(-Y * 0.6)} ${f(-X * 0.4)} ${f(h * 0.2)}`, width)
     } else {
-      const x0 = dx > 0 ? w + 8 : -8, y0 = h * 0.55, x1 = x0 + dx, y1 = y0 + dy, cx = x0 + dx * 0.75, cy = y0 - Math.abs(dx) * 0.12
-      const a = Math.atan2(y1 - cy, x1 - cx), L = 13
+      const { from: [x0, y0], to: [x1, y1] } = aim(), dx = x1 - x0, dy = y1 - y0
+      // From the end of a line it leaves sideways and bends down; from under the text it drops with a slight bow.
+      const side = Math.abs(dx) > Math.abs(dy) * 0.5, cx = side ? x0 + dx * 0.75 : x0 + dx * 0.1 - 9, cy = side ? y0 - Math.abs(dx) * 0.12 : y0 + dy * 0.6
+      const a = Math.atan2(y1 - cy, x1 - cx), L = Math.min(13, Math.hypot(dx, dy) * 0.45)
       add(`M${f(x0)} ${f(y0)} Q${f(cx)} ${f(cy)} ${f(x1)} ${f(y1)}`, width)
       add(`M${f(x1 - L * Math.cos(a - 0.6))} ${f(y1 - L * Math.sin(a - 0.6))} L${f(x1)} ${f(y1)} L${f(x1 - L * Math.cos(a + 0.5))} ${f(y1 - L * Math.sin(a + 0.5))}`, width)
     }
@@ -52,6 +54,8 @@ export function pen(el, kind, { dx = 80, dy = 40, width = 3.2, seed = 7 } = {}) 
   el.append(svg)
   return {
     draw() { shape(); svg.getBoundingClientRect(); svg.classList.add("on") },
+    /** After a resize, or when the web font arrives. */
+    refit() { if (el.offsetWidth && svg.classList.contains("on")) shape() },
     erase() { svg.classList.remove("on") },
   }
 }

@@ -371,7 +371,7 @@ dialog[open]::backdrop { background: rgb(10 10 14 / 0.6); backdrop-filter: blur(
 
 @keyframes settle-move { from { transform: translateY(28px) rotate(-1.2deg) scale(0.98); } to { transform: none; } }
 .p-head, .page-head { animation: settle-move 900ms var(--expo) backwards; }
-html.vt .p-head, html.vt .page-head { animation: none; }
+html.vt .p-head { animation: none; } /* it has already arrived; the class stays, or this would start afterwards */
 @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgb(19 163 90 / 0.5); } 50% { box-shadow: 0 0 0 5px rgb(19 163 90 / 0); } }
 
 /* Rolling labels: the word leaves quickly, its copy arrives slowly. */
@@ -423,28 +423,17 @@ html.intro .intro-screen {
 @keyframes tile-in { from { transform: translate(var(--fx, 0), var(--fy, 0)); } }
 @keyframes intro-out { to { clip-path: inset(0 0 100% 0); } }
 
-/* Page to page: native cross-document view transitions (browsers without them just navigate).
-   Five colour columns sweep up over the old page and off the new one. The clicked card is lifted out as "grow"
-   and stretches into the page header above them. */
+/* Opening a project from its card: the card grows into the page header (native cross-document view transition).
+   Every other link just navigates; the head script in build.mjs cancels the transition for them. */
 @view-transition { navigation: auto; }
-.sweep { display: none; }
-html.vt .sweep { display: grid; position: fixed; inset: 0; z-index: 400; grid-template-columns: repeat(5, 1fr); pointer-events: none; }
-.sweep i { height: 100%; border: solid #17181e; border-width: 3px 0; box-shadow: -3px 0 0 #17181e; }
-.sweep i:nth-child(1) { background: var(--c-yellow); view-transition-name: sweep-1; }
-.sweep i:nth-child(2) { background: var(--c-mint); view-transition-name: sweep-2; }
-.sweep i:nth-child(3) { background: var(--c-lilac); view-transition-name: sweep-3; }
-.sweep i:nth-child(4) { background: var(--c-salmon); view-transition-name: sweep-4; }
-.sweep i:nth-child(5) { background: var(--c-sky); view-transition-name: sweep-5; }
-html.vt::view-transition-group(*) { animation-duration: 720ms; }
-html.vt::view-transition-old(root) { animation: vt-gone 720ms step-end both; }
-html.vt::view-transition-new(root) { animation: vt-here 720ms step-end both; }
-@keyframes vt-gone { 0% { opacity: 1; } 50% { opacity: 0; } 100% { opacity: 0; } }
-@keyframes vt-here { 0% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: 1; } }
-html.vt::view-transition-new(sweep-1), html.vt::view-transition-new(sweep-2), html.vt::view-transition-new(sweep-3), html.vt::view-transition-new(sweep-4), html.vt::view-transition-new(sweep-5) { animation: sweep 640ms linear both; }
-html.vt::view-transition-new(sweep-2) { animation-delay: 20ms; } html.vt::view-transition-new(sweep-3) { animation-delay: 40ms; } html.vt::view-transition-new(sweep-4) { animation-delay: 60ms; } html.vt::view-transition-new(sweep-5) { animation-delay: 80ms; }
-@keyframes sweep { 0% { transform: translateY(101%); animation-timing-function: cubic-bezier(0.3, 0.9, 0.4, 1); } 46% { transform: none; } 54% { transform: none; animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3); } 100% { transform: translateY(-101%); } }
-html.vt::view-transition-group(grow) { z-index: 1; animation-duration: 720ms; animation-timing-function: var(--expo-io); }
-html.vt::view-transition-old(grow), html.vt::view-transition-new(grow) { height: 100%; width: 100%; object-fit: cover; object-position: left top; overflow: clip; border-radius: var(--r-lg); }
+html.growing::view-transition-old(root) { animation: vt-fade 160ms ease both; }
+html.growing::view-transition-new(root) { animation: vt-fade 240ms ease reverse both; }
+html.growing::view-transition-group(grow) { animation-duration: 440ms; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+/* The frame is drawn here, so it keeps its border and corners while its size changes; the two pictures only fade, never stretch. */
+html.growing::view-transition-image-pair(grow) { box-sizing: border-box; overflow: hidden; background: var(--grow); border: var(--bw) solid var(--edge); border-radius: var(--r-lg); box-shadow: var(--lift) var(--lift) 0 var(--shadow); }
+html.growing::view-transition-old(grow), html.growing::view-transition-new(grow) { inset: calc(var(--bw) * -1) auto auto calc(var(--bw) * -1); width: auto; height: auto; mix-blend-mode: normal; }
+html.growing::view-transition-old(grow) { animation: vt-fade 130ms ease both; }
+html.growing::view-transition-new(grow) { animation: vt-fade 260ms ease 90ms reverse both; }
 .theme-switch::view-transition-old(root) { animation: vt-fade 300ms ease both; }
 .theme-switch::view-transition-new(root) { animation: vt-fade 300ms ease reverse both; }
 @keyframes vt-fade { to { opacity: 0; } }

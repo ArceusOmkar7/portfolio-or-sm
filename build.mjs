@@ -78,21 +78,21 @@ const scene = makeScenes({ esc, img, icon, socials, chips, roll, projects, CONTA
 // The inline script runs before first paint. It applies the saved theme (or the device's), and:
 //   js        scroll reveals may hide things (removed again if app.js has not started within 4 s)
 //   intro     first page of a browser session: plays the CSS loader
-//   vt        this page is arriving through a view transition: five colour columns sweep across, and the card that was
-//             clicked grows into the page header (or shrinks back into its card)
+//   vt        this page was opened from a project card, which grows into the page header (see styles.css). `growing` only meanwhile.
 const headScript = `(function(){var d=document.documentElement,t;try{t=localStorage.getItem("theme")}catch(e){}
 if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
 if(t==="dark")d.classList.add("dark");
 var calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
 if(!calm&&"IntersectionObserver"in window){d.classList.add("js");setTimeout(function(){window.__up||d.classList.remove("js")},4000)}
 try{if(!sessionStorage.getItem("seen")&&!calm){d.classList.add("intro");setTimeout(function(){d.classList.remove("intro")},3200)}sessionStorage.setItem("seen","1")}catch(e){}
-var slug=function(u){return u&&(new URL(u,location.href).pathname.match(/^\\/projects\\/([^/]+)$/)||[])[1]};
-var mark=function(s){var e=document.querySelector('[data-grow="'+s+'"]');if(e)e.style.viewTransitionName="grow";return e};
-var clear=function(e,p){if(e)p.catch(function(){}).then(function(){e.style.viewTransitionName=""})};
-addEventListener("pageswap",function(e){if(!e.viewTransition)return;var a=e.activation;if(!a||!a.entry)return;clear(mark(slug(a.entry.url)||slug(location.href)),e.viewTransition.finished)});
-addEventListener("pagereveal",function(e){if(!e.viewTransition)return;if(calm){e.viewTransition.skipTransition();return}
-e.viewTransition.ready.catch(function(){});d.classList.add("vt");var n=window.navigation&&navigation.activation,f=n&&n.from&&n.from.url;clear(mark(slug(location.href)||slug(f)),e.viewTransition.finished);
-e.viewTransition.finished.catch(function(){}).then(function(){d.classList.remove("vt")})})})()`
+var slug=function(u){return u&&(new URL(u,location.href).pathname.match(/^\\/projects\\/([^/]+)$/)||[])[1]},grow="";
+addEventListener("click",function(e){var c=e.target.closest&&e.target.closest("[data-grow]");grow=c?c.getAttribute("data-grow"):""},true);
+addEventListener("pageswap",function(e){var v=e.viewTransition,a=e.activation,c=grow&&!calm&&a&&a.navigationType==="push"&&slug(a.entry.url)===grow&&document.querySelector('a[data-grow="'+grow+'"]');grow="";if(!v)return;
+if(!c){v.skipTransition();return}c.style.viewTransitionName="grow";var f=function(){c.style.viewTransitionName=""};v.finished.then(f,f)});
+addEventListener("pagereveal",function(e){var v=e.viewTransition,h=document.querySelector(".p-head");if(!v)return;v.ready.catch(function(){});
+if(!h){v.skipTransition();return}d.classList.add("vt","growing");d.style.setProperty("--grow",getComputedStyle(h).backgroundColor);h.style.viewTransitionName="grow";
+var f=function(){h.style.viewTransitionName="";d.classList.remove("growing")};v.finished.then(f,f)});
+})()`
 
 const FONTS = "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Outfit:wght@400..600&family=Gochi+Hand&display=swap"
 
@@ -159,7 +159,6 @@ ${body}
   ${socials()}
 </footer>
 <div class="intro-screen" aria-hidden="true"><div class="intro-tiles">${["o", "m", "k", "a", "r"].map((l, i) => `<span style="--i:${i}">${l}</span>`).join("")}</div></div>
-<div class="sweep" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
 </body>
 </html>
 `
@@ -492,7 +491,7 @@ function projectPage(p, i) {
     body: `<main id="main" class="wrap detail">
   <nav class="crumbs" aria-label="Breadcrumb"><a href="/projects">${icon.prev}Projects</a></nav>
   <article>
-    <header class="card c-${p.colour} p-head" data-grow="${p.slug}">
+    <header class="card c-${p.colour} p-head">
       <h1>${esc(p.name)}</h1>
       <p class="p-desc">${esc(p.description)}</p>
       <dl class="facts">

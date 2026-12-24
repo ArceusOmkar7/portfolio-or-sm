@@ -79,14 +79,36 @@ export function startHero(hero) {
 
   /* ---------- Notes ---------- */
   const notes = {}
-  const ARROWS = { me: { dx: 70, dy: 46 }, teamsheet: { dx: 62, dy: -46 }, cadence: { dx: 66, dy: 44 }, algae: { dx: 58, dy: -50 } }
-  const narrow = hero.clientWidth <= 720
+  // Points on each object an arrow may aim at, in the object's own units (x right, y up; see place.s in hero3d.js).
+  const EDGES = {
+    me: [[-1.24, 0.66], [0.34, 1.34]],
+    teamsheet: [[-1.02, 0.72], [0, 1.25]],
+    cadence: [[-0.98, 0.72], [-0.36, 1.36]],
+    algae: [[-1.3, 0.3], [-0.55, 0.95], [0.1, 0.9]],
+  }
+  const spot = hero.querySelector(".hero-spot")
+  const inHero = (el) => { let x = 0, y = 0; for (let n = el; n && n !== hero; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop } return [x, y] }
+  /** From the note to the nearest edge of its object, in the note's own (tilted) coordinates: sideways if there is room, else from under the text. */
+  const aimAt = (k, el) => () => {
+    const [sx, sy] = inHero(spot), [nx, ny] = inHero(el), sw = spot.offsetWidth, sh = spot.offsetHeight, w = el.offsetWidth, h = el.offsetHeight
+    const u = Math.min(sw, sh * 1.05) / 2.75, a = (-gsap.getProperty(el, "rotation") * Math.PI) / 180
+    const ends = EDGES[k].map(([ex, ey]) => {
+      const x = sx + sw / 2 + ex * u - nx, y = sy + sh / 2 - ey * u - ny - h / 2
+      return [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a) + h / 2]
+    })
+    const ways = [], add = (from, to, ok) => { const d = Math.hypot(to[0] - from[0], to[1] - from[1]); if (ok) ways.push({ from, to: to.map((v, i) => v - ((v - from[i]) / d) * 6), d }) }
+    for (const to of ends) add([w + 8, h * 0.55], to, to[0] > w + 34)
+    if (!ways.length) for (const to of ends) add([Math.max(w * 0.3, Math.min(w * 0.9, to[0])), h + 4], to, to[1] > h + 14)
+    return ways.sort((p, q) => p.d - q.d)[0] || { from: [w + 8, h * 0.55], to: [w + 48, h * 0.55 + 30] }
+  }
   for (const k of keys) {
     const el = panels[k].querySelector(".hero-note")
-    notes[k] = { el, arrow: pen(el, "arrow", { ...(narrow ? { dx: 44, dy: 34 } : ARROWS[k]), width: 3 }) }
+    notes[k] = { el, arrow: pen(el, "arrow", { aim: aimAt(k, el), width: 3 }) }
     if (!calm) gsap.set(el, { scale: 0, autoAlpha: 0 })
   }
   const january = pen(panels.me.querySelector("[data-scribble-late]"), "underline")
+  const refit = new ResizeObserver(() => { for (const k of keys) notes[k].arrow.refit(); january.refit() })
+  for (const el of [hero, spot, ...keys.map((k) => notes[k].el)]) refit.observe(el)
   const noteIn = (t, k, at) => {
     t.to(notes[k].el, { scale: 1, autoAlpha: 1, duration: 0.35, ease: "back.out(2)" }, at)
     t.call(() => notes[k].arrow.draw(), null, at + 0.1)
