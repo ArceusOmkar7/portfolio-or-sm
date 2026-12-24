@@ -9,7 +9,7 @@
 //   period?, team?, role?, url? (live demo), github?, links? ({ label, href }[]): omit to hide
 //   stats?: [value, label][], the key numbers shown at the top of the project page
 //   figures?: charts drawn in HTML (no metric screenshots): kind "bars" | "dots" (zoomed axis) | "table" | "matrix" | "flow"; see build.mjs figure()
-//   demo?: interactive scene from scenes.mjs shown on the project page: "lab" (Cadence strokes) | "tiles" (microalgae)
+//   demo?: interactive scene from scenes.mjs shown on the project page: "story" (Teamsheet dots) | "lab" (Cadence strokes) | "tiles" (microalgae)
 //   problem, what, techDecisions, results: the sections of the project page (any can be omitted)
 //   The first project is the home page showcase.
 
@@ -17,10 +17,12 @@
 const projects = [
   {
     slug: "teamsheet",
+    demo: "story",
     figures: [
       {
         kind: "dots",
         axis: [1, 1.1],
+        inStory: true, // the scroll story ends on this chart
         title: "Match forecasts, all 380 games of 2025/26",
         note: "Win/draw/loss log loss; further left is better. Zoomed in: the axis starts at 1.00, not zero. Retrospective check, not an untouched holdout. Teamsheet minus market: +0.0016 (paired bootstrap 95% CI -0.0099 to +0.0124), so no demonstrated market edge.",
         rows: [

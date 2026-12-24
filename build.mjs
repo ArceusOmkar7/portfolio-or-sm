@@ -96,7 +96,7 @@ e.viewTransition.finished.catch(function(){}).then(function(){d.classList.remove
 
 const FONTS = "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Outfit:wght@400..600&family=Gochi+Hand&display=swap"
 
-function layout({ title, description, path, body, og = "/og/home.png", jsonld = [], scripts = [], receipt = false, type = "website", robots = "index, follow, max-image-preview:large" }) {
+function layout({ title, description, path, body, og = "/og/home.png", jsonld = [], scripts = [], contact = true, type = "website", robots = "index, follow, max-image-preview:large" }) {
   const url = SITE + path
   return `<!doctype html>
 <html lang="en-IN">
@@ -153,10 +153,9 @@ ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</sc
   </div>
 </header>
 ${body}
-${receipt ? scene.receipt : ""}
 <footer class="site-foot">
   <p>© ${new Date().getFullYear()} ${NAME}, Vadodara, India</p>
-  ${receipt ? "" : `<p class="foot-hi">Looking for an ML or backend intern from January 2027? ${scene.contactBtn()}${scene.resumeBtn}</p>`}
+  ${!contact ? "" : `<p class="foot-hi">Looking for an ML or backend intern from January 2027? ${scene.contactBtn()}${scene.resumeBtn}</p>`}
   ${socials()}
 </footer>
 <div class="intro-screen" aria-hidden="true"><div class="intro-tiles">${["o", "m", "k", "a", "r"].map((l, i) => `<span style="--i:${i}">${l}</span>`).join("")}</div></div>
@@ -185,6 +184,9 @@ const crumbs = (items) => ({
 })
 
 // ---------- Home ----------
+const showcase = projects[0]
+const research = projects.find((p) => p.type === "Research")
+const others = projects.filter((p) => p !== showcase)
 const home = layout({
   title: `${NAME} | ML / AI and backend engineer`,
   description:
@@ -195,52 +197,75 @@ const home = layout({
     { "@context": "https://schema.org", "@type": "WebSite", url: SITE + "/", name: NAME, author: { "@id": `${SITE}/#person` } },
   ],
   scripts: ["home.js"],
-  receipt: true,
-  body: `<main id="main" class="home">
-  <div class="wrap">
+  contact: false, // the hero has the button
+  body: `<main id="main" class="home wrap">
+  <div class="bento">
     ${scene.hero}
-    <div class="bento">
-      <section class="card c-lilac about" data-r>
-        <h2>About</h2>
-        <p class="big">I like ML and deep learning, and I like shipping things people can actually open. While the models train, I watch anime.</p>
-        <p>Off the keyboard: three-time university <button type="button" class="ball-btn" data-ball>table tennis</button> gold medalist.</p>
-        <span class="age" title="Age">20</span>
-      </section>
 
-      <div class="card kitty" data-r>
-        ${img("/images/kitty.gif", "Jiji, the black cat from Kiki's Delivery Service, dozing on a shop counter, then sitting up to look around", { eager: true })}
+    <div class="card kitty" data-r>
+      ${img("/images/kitty.gif", "Jiji, the black cat from Kiki's Delivery Service, dozing on a shop counter, then sitting up to look around", { eager: true })}
+    </div>
+
+    <section class="card c-lilac about" data-r>
+      <h2>About</h2>
+      <p class="big">I like ML and deep learning, and I like shipping things people can actually open. While the models train, I watch anime.</p>
+      <p>Off the keyboard: three-time university <button type="button" class="ball-btn" data-ball>table tennis</button> gold medalist.</p>
+      <span class="age" title="Age">20</span>
+    </section>
+
+    <a class="card c-${showcase.colour} showcase" href="/projects/${showcase.slug}" data-grow="${showcase.slug}" data-r>
+      <div class="showcase-text">
+        <p class="kicker">Featured project${showcase.url ? ` <span class="live"><i></i>Live</span>` : ""}</p>
+        <h2>${esc(showcase.name)}</h2>
+        <p>${esc(showcase.description)}</p>
+        ${chips(showcase.tags.slice(0, 5))}
+        ${
+          showcase.stats
+            ? `<dl class="mini-stats">${showcase.stats
+                .slice(0, 3)
+                .map(([v, l]) => `<div><dt>${esc(l)}</dt><dd data-roll>${esc(v)}</dd></div>`)
+                .join("")}</dl>`
+            : ""
+        }
+        <span class="cta">${roll("Read the case study")} ${icon.arrow}</span>
       </div>
+      <div class="showcase-shots" aria-hidden="true">
+        ${img(showcase.images[1].src, "", { sizesAttr: "320px" })}
+        ${img(showcase.images[0].src, "", { sizesAttr: "320px" })}
+      </div>
+    </a>
 
-      <section class="card c-salmon oss" data-r>
-        <h2>Open source</h2>
-        <p class="what">CKAN <span class="merged" data-scribble="circle">Merged</span></p>
-        <p>Fixed stale search results in the open data platform behind data.gov and data.gov.uk.</p>
-        <button type="button" class="cta" data-open="oss-dialog" aria-haspopup="dialog">${roll("What I changed")} ${icon.arrow}</button>
-      </section>
-    </div>
-  </div>
+    ${
+      research
+        ? `<a class="card c-${research.colour} research" href="/projects/${research.slug}" data-grow="${research.slug}" data-r>
+      <h2>Research</h2>
+      <p class="what">${esc(research.role)}, ${esc(research.period)}</p>
+      <p>Segmenting and counting cells in dense <i>Chlorella</i> microscope images with YOLOv11-seg. Tiling took mask mAP@50 from 0.591 to 0.944.</p>
+      <span class="cta">${roll("More")} ${icon.arrow}</span>
+    </a>`
+        : ""
+    }
 
-  ${scene.story}
+    <section class="card c-salmon oss" data-r>
+      <h2>Open source</h2>
+      <p class="what">CKAN <span class="merged" data-scribble="circle">Merged</span></p>
+      <p>Fixed stale search results in the open data platform behind data.gov and data.gov.uk.</p>
+      <button type="button" class="cta" data-open="oss-dialog" aria-haspopup="dialog">${roll("What I changed")} ${icon.arrow}</button>
+    </section>
 
-  <div class="wrap">
-    ${scene.lab()}
-    ${scene.tiles()}
+    <section class="card c-paper all" data-r>
+      <h2><a href="/projects">All projects <span class="count">${projects.length}</span></a></h2>
+      <ul class="names">
+        ${others.map((p) => `<li><a href="/projects/${p.slug}" class="dot-${p.colour}">${esc(p.name)}</a></li>`).join("\n        ")}
+      </ul>
+    </section>
 
-    <div class="bento more">
-      <section class="card c-paper all" data-r>
-        <h2><a href="/projects">All projects <span class="count">${projects.length}</span></a></h2>
-        <ul class="names">
-          ${projects.map((p) => `<li><a href="/projects/${p.slug}" class="c-${p.colour}" data-grow="${p.slug}"><b>${esc(p.name)}</b><span>${esc(p.type)}</span></a></li>`).join("\n          ")}
-        </ul>
-      </section>
-
-      <a class="card c-lilac blog-card" href="/blog" data-r>
-        <h2>Blog</h2>
-        <p>First posts are being written.</p>
-        <div class="scrawl" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-        <span class="cta">${roll("Peek")} ${icon.arrow}</span>
-      </a>
-    </div>
+    <a class="card c-paper blog-card" href="/blog" data-r>
+      <h2>Blog</h2>
+      <p>First posts are being written.</p>
+      <div class="scrawl" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <span class="cta">${roll("Peek")} ${icon.arrow}</span>
+    </a>
   </div>
 </main>
 
@@ -491,13 +516,13 @@ function projectPage(p, i) {
     }
 
     ${gallery(p)}
-    ${p.demo ? `<div class="p-demo">${scene[p.demo](true)}</div>` : ""}
+    ${p.demo ? `<div class="p-demo p-${p.demo}">${scene[p.demo]}</div>` : ""}
 
     <div class="card c-paper p-body">
       ${SECTIONS.filter(([k]) => p[k])
         .map(([k, h]) => `<section><h2>${h}</h2><div><p>${esc(p[k])}</p></div></section>`)
         .join("\n      ")}
-      ${p.figures?.length ? `<section><h2>${p.figures.every((f) => f.kind === "flow") ? "How it works" : "In numbers"}</h2><div class="figs">${p.figures.map(figure).join("\n")}</div></section>` : ""}
+      ${p.figures?.length ? `<section><h2>${p.figures.every((f) => f.kind === "flow") ? "How it works" : "In numbers"}</h2><div class="figs">${p.figures.filter((f) => !f.inStory).map(figure).join("\n")}</div></section>` : ""}
       <section><h2>Built with</h2><div>${chips(p.tags)}</div></section>
     </div>
   </article>

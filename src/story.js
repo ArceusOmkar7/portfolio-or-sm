@@ -144,5 +144,5 @@ export function startStory(el) {
   new ResizeObserver(layout).observe(canvas)
   document.fonts?.ready.then(() => { last = -1; draw() })
   // Keyboard users who tab into the last step get taken to it.
-  steps[2].addEventListener("focusin", () => { if (p < 0.7) scrollTo({ top: el.offsetTop + (el.offsetHeight - innerHeight) * 0.95, behavior: "instant" }) })
+  steps[2].addEventListener("focusin", () => { if (p < 0.7) scrollTo({ top: el.getBoundingClientRect().top + scrollY + (el.offsetHeight - innerHeight) * 0.95, behavior: "instant" }) })
 }

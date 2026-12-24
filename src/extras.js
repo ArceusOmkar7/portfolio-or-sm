@@ -1,11 +1,9 @@
-// Three small toys: the cat in the window, a table tennis ball, and the receipt that prints itself.
-import { gsap } from "./vendor/gsap.js"
-import { calm, whenSeen } from "./motion.js"
+// Two small toys: the cat in the window and a table tennis ball.
+import { calm } from "./motion.js"
 
 export function startExtras() {
   cat(document.querySelector(".kitty"))
   document.querySelectorAll("[data-ball]").forEach(ball)
-  receipt(document.querySelector("[data-receipt]"))
 }
 
 /* ---------- Cat ----------
@@ -51,7 +49,7 @@ function cat(box) {
     new IntersectionObserver(([e]) => (seen = e.isIntersecting)).observe(box)
     // Put the button over the painted bell, wherever object-fit: cover has moved it.
     const place = () => {
-      const k = Math.max(box.clientWidth / FW, box.clientHeight / FH), ox = (box.clientWidth - FW * k) * 0.3, oy = (box.clientHeight - FH * k) * 0.6
+      const k = Math.max(box.clientWidth / FW, box.clientHeight / FH), ox = (box.clientWidth - FW * k) * (parseFloat(getComputedStyle(box).getPropertyValue("--cat-x")) / 100), oy = (box.clientHeight - FH * k) * 0.6
       bell.style.left = `${Math.min(box.clientWidth - 60, 336 * k + ox - 28)}px`
       bell.style.top = `${Math.max(2, 80 * k + oy - 34)}px`
     }
@@ -138,7 +136,7 @@ function ball(btn) {
     if (x < Rr || x > innerWidth - Rr) { x = Math.max(Rr, Math.min(innerWidth - Rr, x)); vx *= -0.85 }
     const land = (top) => { y = top - Rr; flat = Math.min(1, Math.abs(vy) / 1300); vy = -Math.abs(vy) * 0.8; vx *= 0.985; if (Math.abs(vy) < 90) vy = 0 }
     if (vy > 0 && idle < 7) {
-      for (const c of document.querySelectorAll(".card, .hero-tab, .receipt")) {
+      for (const c of document.querySelectorAll(".card, .hero-tab")) {
         const r = c.getBoundingClientRect()
         if (x > r.left && x < r.right && y0 + Rr <= r.top + 6 && y + Rr >= r.top) { land(r.top); break }
       }
@@ -157,25 +155,4 @@ function ball(btn) {
     }
     raf = requestAnimationFrame(step)
   }
-}
-
-/* ---------- Receipt: fed out line by line, like a thermal printer ---------- */
-function receipt(el) {
-  if (!el || calm) return
-  const wrap = el.parentElement
-  const st = { v: 0 }
-  const put = () => {
-    const h = el.offsetHeight, hidden = (1 - st.v) * h
-    el.style.transform = `translateY(${-hidden}px)`
-    el.style.clipPath = `inset(${hidden}px -10px 0 -10px)`
-  }
-  put()
-  whenSeen([wrap.querySelector(".receipt-slot")], () => {
-    // Uneven steps: print, pause, print. The last push has a little spring in it.
-    gsap.timeline({ onUpdate: put, onComplete: () => { el.style.clipPath = el.style.transform = "" } })
-      .to(st, { v: 0.2, duration: 0.45, ease: "steps(6)" }, 0.15)
-      .to(st, { v: 0.62, duration: 0.8, ease: "steps(12)" }, "+=0.12")
-      .to(st, { v: 0.94, duration: 0.6, ease: "steps(9)" }, "+=0.08")
-      .to(st, { v: 1, duration: 0.5, ease: "back.out(3)" }, "+=0.1")
-  }, 0.5)
 }

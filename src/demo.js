@@ -1,4 +1,4 @@
-// The interactive scenes that also live on project pages. Loaded a screen before they come into view.
+// The scenes on the project pages. Loaded a screen before they come into view.
 const near = (sel, start) => {
   const el = document.querySelector(sel)
   if (!el) return
@@ -11,3 +11,7 @@ const near = (sel, start) => {
 }
 near("[data-lab]", async (el) => (await import("./lab.js")).startLab(el))
 near("[data-tiles]", async (el) => (await import("./tiles.js")).startTiles(el))
+
+// The story changes the height of the page, so it starts at once.
+const story = document.querySelector("[data-story]")
+if (story) import("./story.js").then((m) => m.startStory(story)).catch((err) => console.warn("story did not start:", err))

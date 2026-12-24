@@ -11,13 +11,13 @@ npm run dev     # builds, then previews at http://127.0.0.1:3124
 |------|------------|
 | `content/projects.mjs` | All project content. Edit here, then rebuild. |
 | `build.mjs` | Generates every page into `dist/`: home, projects list, one page per project, blog. |
-| `scenes.mjs` | Markup of the big home scenes. `src/scenes.css` styles them. |
+| `scenes.mjs` | Markup of the home hero and the project page scenes. `src/scenes.css` styles them. |
 | `src/styles.css`, `src/app.js`, `src/motion.js` | Styles, reveals, rolling numbers, pen marks, theme toggle, screenshot strip, lightbox, dialogs. `src/` is copied to `dist/assets/`. |
 | `src/hero.js`, `src/hero3d.js`, `src/objects.js`, `src/glove-model.js`, `src/three-kit.js` | The hero: four states, and the 3D objects that go with them. |
 | `src/story.js` | Teamsheet scroll story: 7,980 dots, one per match. |
 | `src/lab.js`, `src/stroke-model.js`, `src/data/` | Cadence replay: 39 recorded strokes and the classifier, running in the browser. |
 | `src/tiles.js` | Microalgae tiling drawing. |
-| `src/extras.js` | The cat, the table tennis ball and the printed receipt. |
+| `src/extras.js` | The cat and the table tennis ball. |
 | `test/` | `npm test`: checks the browser classifier against Python. |
 | `tools/vendor.mjs` | Rebuilds `src/vendor/`. |
 | `tools/images.py` | WebP copies of screenshots, `content/image-sizes.json`, `favicon.ico`. |

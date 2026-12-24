@@ -17,7 +17,7 @@ Check every page in the preview before committing.
 
 ## Conventions
 
-- Content lives in `content/projects.mjs`; markup in the template functions in `build.mjs`, and the big home scenes (hero, story, lab, tiles, receipt) in `scenes.mjs`. Don't hand-edit `dist/`.
+- Content lives in `content/projects.mjs`; markup in the template functions in `build.mjs`, and the scenes in `scenes.mjs`: the hero is on the home page (a bento grid, keep it one), the others are on their project pages (`demo` in `content/projects.mjs`: story on Teamsheet, lab on Cadence, tiles on microalgae). Don't hand-edit `dist/`.
 - URLs: `/`, `/projects`, `/projects/<slug>`, `/blog`. Keep them stable; they are linked from outside.
 - Design is colourful neo-brutalist: dotted grey (light) / charcoal (dark) background, each card its own colour (`c-yellow|mint|lilac|salmon|sky|paper`), black borders, hard offset shadows. Tokens are CSS variables at the top of `src/styles.css`; dark mode is the `.dark` class on `<html>`.
 - Theme: two buttons (light, dark). With nothing saved the site follows the device live; a click saves `localStorage["theme"]` (`light` | `dark`). The inline head script applies it before paint. `d` toggles.
