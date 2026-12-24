@@ -16,6 +16,11 @@ const BLEED = [48, 260] // px the canvas sticks out of the plot, see scenes.css
 
 export function startStory(el) {
   if (!el || calm) return // the static card already shows the result
+  // A phone on its side (or a very small one) has no room for the pinned scene: it keeps the static card, also after turning.
+  gsap.matchMedia().add("(min-height: 600px)", () => tell(el))
+}
+
+function tell(el) {
   const pin = el.querySelector(".story-pin"), card = el.querySelector(".story-card")
   const canvas = el.querySelector("canvas"), g = canvas.getContext("2d")
   const steps = [...el.querySelectorAll(".story-step")], plot = el.querySelector(".dotplot"), list = plot.querySelector("ol")
@@ -56,7 +61,8 @@ export function startStory(el) {
     }
     const big = Math.min(W / ROUNDS, (H * 0.8) / GAMES), sx = (W - big * ROUNDS) / 2, sy = (H - big * GAMES) / 2
     const rowH = list.offsetHeight / 4, top = list.offsetTop
-    L = { unit, X, Y, labels, big, sx, sy, rowH, top, pileR: Math.min(rowH * 0.36, W * 0.065, 44) }
+    L = { unit, X, Y, labels, big, sx, sy, rowH, top, pileR: Math.min(rowH * 0.36, W * 0.065, innerWidth < 900 ? 29 : 44) }
+    plot.style.setProperty("--gap", `${Math.round(L.pileR + 12)}px`) // labels start where the pile ends
     last = -1
     draw()
   }
@@ -141,8 +147,18 @@ export function startStory(el) {
   setRim()
   gsap.fromTo(rim, { v: 1 }, { v: 0, ease: "power2.inOut", onUpdate: setRim, scrollTrigger: { trigger: el, start: "top 45%", end: "top -12%", scrub: true } })
   gsap.fromTo(rim, { v: 0 }, { v: 1, ease: "power2.inOut", immediateRender: false, onUpdate: setRim, scrollTrigger: { trigger: el, start: "bottom 104%", end: "bottom 62%", scrub: true } })
-  new ResizeObserver(layout).observe(canvas)
+  const watch = new ResizeObserver(layout)
+  watch.observe(canvas)
   document.fonts?.ready.then(() => { last = -1; draw() })
   // Keyboard users who tab into the last step get taken to it.
-  steps[2].addEventListener("focusin", () => { if (p < 0.7) scrollTo({ top: el.getBoundingClientRect().top + scrollY + (el.offsetHeight - innerHeight) * 0.95, behavior: "instant" }) })
+  const jump = () => { if (p < 0.7) scrollTo({ top: el.getBoundingClientRect().top + scrollY + (el.offsetHeight - innerHeight) * 0.95, behavior: "instant" }) }
+  steps[2].addEventListener("focusin", jump)
+  // Everything GSAP made is undone by matchMedia itself.
+  return () => {
+    watch.disconnect()
+    steps[2].removeEventListener("focusin", jump)
+    frame.remove()
+    plot.style.removeProperty("--gap")
+    el.classList.remove("ready")
+  }
 }

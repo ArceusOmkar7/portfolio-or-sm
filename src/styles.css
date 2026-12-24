@@ -397,7 +397,7 @@ html.vt .p-head { animation: none; } /* it has already arrived; the class stays,
 
 /* Pen marks (src/app.js draws them): the line draws, its text pops in after. */
 .hand { font: 400 1.35rem/1.1 var(--font-hand); letter-spacing: 0; }
-[data-scribble] { position: relative; }
+[data-scribble] { position: relative; white-space: nowrap; }
 .pen { position: absolute; overflow: visible; pointer-events: none; color: var(--pen, #e5372b); z-index: 2; }
 .pen path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1.02; transition: stroke-dashoffset 300ms cubic-bezier(0.5, 0, 0.75, 0); }
 .pen.on path { stroke-dashoffset: 0; transition: stroke-dashoffset 900ms cubic-bezier(0.25, 0.6, 0.3, 1) var(--pen-wait, 250ms); }
