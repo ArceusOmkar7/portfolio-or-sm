@@ -29,7 +29,7 @@ const SOCIAL = {
 }
 // Where "contact me" goes. Set email (and a resume PDF path under public/, e.g. "/resume.pdf") to show them everywhere;
 // while they are empty the contact buttons open LinkedIn and no resume button is drawn.
-const CONTACT = { email: "", resume: "" }
+const CONTACT = { email: "omkarmahindrakar24@gmail.com", resume: "/omkar-mahindrakar-resume.pdf" }
 // Card colours. Keep in step with the --c-* variables in src/styles.css (used for the social images).
 const COLOURS = { yellow: "#FFD447", mint: "#8EE3C2", lilac: "#C5B8FF", salmon: "#FF9E8A", sky: "#8CCBFF" }
 

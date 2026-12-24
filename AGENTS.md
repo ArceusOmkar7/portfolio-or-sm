@@ -21,7 +21,7 @@ Check every page in the preview before committing.
 - URLs: `/`, `/projects`, `/projects/<slug>`, `/blog`. Keep them stable; they are linked from outside.
 - Design is colourful neo-brutalist: dotted grey (light) / charcoal (dark) background, each card its own colour (`c-yellow|mint|lilac|salmon|sky|paper`), black borders, hard offset shadows. Tokens are CSS variables at the top of `src/styles.css`; dark mode is the `.dark` class on `<html>`.
 - Theme: two buttons (light, dark). With nothing saved the site follows the device live; a click saves `localStorage["theme"]` (`light` | `dark`). The inline head script applies it before paint. `d` toggles.
-- Contact details: `CONTACT` at the top of `build.mjs`. An empty `email` sends "Message me" to LinkedIn; an empty `resume` hides that button.
+- Contact details: `CONTACT` at the top of `build.mjs`. The resume is `public/omkar-mahindrakar-resume.pdf`: replace that file to update it (check it has no phone number). An empty `email` sends "Message me" to LinkedIn; an empty `resume` hides that button.
 - Every scene must read without JavaScript, without WebGL and with `prefers-reduced-motion` (`calm` in `src/motion.js`). Scripts only add classes: `.ready` (scene is running), `.flat` (no WebGL), `.on`/`.in` (revealed). If the script never starts, the head script removes `html.js` after 4 s.
 - Motion rules: things arrive with expo.out (about 1 s), leave with power3.in (about 0.5 s) and move with expo.inOut (about 1.2 s). Overlap steps instead of queueing them. Only small things bounce. A new click takes over at once. One big moment per screen.
 - Three.js loads after the page has; the lab and tiles load when they are close to the screen. Keep it that way.

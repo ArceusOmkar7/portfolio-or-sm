@@ -63,8 +63,10 @@
 /* In the bento's two-column cell: name on top, words on the left, object on the right. */
 @container (min-width: 481px) and (max-width: 720px) {
   .hero-panel { gap: 1rem; }
-  .hero-spot { left: 58%; width: 38%; top: 42%; height: 38%; }
+  .hero-spot { left: 60%; width: 37%; top: 40%; height: 34%; }
   .hero-copy { width: 53%; }
+  /* Two buttons and three icons on one line, clear of the tiles */
+  .hero-panel[data-key="me"] .hero-links .btn > svg { display: none; }
   .hero-links { flex-wrap: nowrap; width: max-content; gap: 0.5rem; } .hero-links .btn { padding-inline: 0.95rem; } .hero .socials.big { gap: 0.4rem; } .hero .socials.big a { width: 2.6rem; height: 2.6rem; }
   .hero .role { font-size: 1.12rem; } .hero .sub { font-size: 0.95rem; }
   .home .mega { font-size: 18cqi; } .home .mega.name { font-size: 14.6cqi; }
