@@ -37,7 +37,7 @@ export function pen(el, kind, { aim, width = 3.2, seed = 7 } = {}) {
     svg.setAttribute("height", h)
     svg.style.cssText = "left:0;top:0"
     if (kind === "underline") {
-      const y = h * 0.94
+      const y = h + 5 // clear of the comma and the y
       add(`M${f(-w * 0.02)} ${f(y + 2)} C${f(w * 0.3)} ${f(y - 5 + r() * 3)} ${f(w * 0.7)} ${f(y - 3 + r() * 3)} ${f(w * 1.03)} ${f(y - 1)} C${f(w * 0.75)} ${f(y + 3)} ${f(w * 0.45)} ${f(y + 4)} ${f(w * 0.24)} ${f(y + 8)}`, width)
     } else if (kind === "circle") {
       const X = w * 0.13 + 6, Y = h * 0.3 + 5
