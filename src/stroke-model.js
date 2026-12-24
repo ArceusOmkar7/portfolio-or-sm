@@ -157,7 +157,7 @@ export {
 export const POST_MS = 160
 
 /** Loads the recorded strokes and the model. Channels: gx gy gz (deg/s), ax ay az (g), roll pitch (deg), curl x5 (0..1). */
-export async function loadStrokes(base = "/assets/data/", get = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.arrayBuffer() })) {
+export async function loadStrokes(base = new URL("./data/", import.meta.url).href, get = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.arrayBuffer() })) {
   const [metaBuf, strokeBuf, modelBuf] = await Promise.all(["strokes.json", "strokes.bin", "stroke-model.bin"].map((f) => get(base + f)))
   const meta = JSON.parse(new TextDecoder().decode(metaBuf))
   const raw = new Int16Array(strokeBuf)

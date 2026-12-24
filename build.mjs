@@ -4,7 +4,8 @@
 // Pages are written as projects/<slug>.html etc. and served without the extension
 // (cleanUrls in vercel.json), so the URLs are /, /projects, /projects/<slug>, /blog.
 // Images: run `python tools/images.py` after adding screenshots (WebP copies, sizes, social cards).
-import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync, statSync } from "node:fs"
+import { createHash } from "node:crypto"
+import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync, statSync, readdirSync } from "node:fs"
 import { createServer } from "node:http"
 import { dirname, extname, join } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -13,6 +14,10 @@ import makeScenes from "./scenes.mjs"
 
 const root = dirname(fileURLToPath(import.meta.url))
 const out = join(root, "dist")
+// CSS and JS live in a folder named after their content. Browsers keep these files for hours, so with fixed names a returning
+// visitor would get the new page with the old styles. A new name per change makes that impossible.
+const srcFiles = readdirSync(join(root, "src"), { recursive: true }).map(String).filter((f) => statSync(join(root, "src", f)).isFile()).sort()
+const ASSETS = `/assets/${srcFiles.reduce((h, f) => h.update(f).update(readFileSync(join(root, "src", f))), createHash("sha256")).digest("hex").slice(0, 10)}`
 const SITE = "https://www.omkarmahindrakar.tech"
 const NAME = "Omkar Mahindrakar"
 const sizesFile = join(root, "content", "image-sizes.json")
@@ -129,14 +134,14 @@ function layout({ title, description, path, body, og = "/og/home.png", jsonld = 
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <script>${headScript}</script>
-<script src="/assets/app.js" type="module"></script>
-${scripts.map((f) => `<script src="/assets/${f}" type="module"></script>`).join("\n")}
+<script src="${ASSETS}/app.js" type="module"></script>
+${scripts.map((f) => `<script src="${ASSETS}/${f}" type="module"></script>`).join("\n")}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${FONTS}" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="${FONTS}"></noscript>
-<link rel="stylesheet" href="/assets/styles.css">
-<link rel="stylesheet" href="/assets/scenes.css">
+<link rel="stylesheet" href="${ASSETS}/styles.css">
+<link rel="stylesheet" href="${ASSETS}/scenes.css">
 ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join("\n")}
 </head>
 <body>
@@ -618,7 +623,7 @@ writeFileSync(
     1
   )
 )
-cpSync(join(root, "src"), join(out, "assets"), { recursive: true })
+cpSync(join(root, "src"), join(out, ASSETS), { recursive: true })
 // Ship the WebP copies, not the original screenshots (social cards and icons stay PNG).
 cpSync(join(root, "public"), out, { recursive: true, filter: (f) => !/\.(png|jpe?g|gif)$/i.test(f) || /[\\/](og[\\/]|icon-512|apple-touch)/.test(f) })
 console.log(`Built ${4 + projects.length} pages into dist/`)
