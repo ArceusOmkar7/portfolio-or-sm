@@ -64,7 +64,7 @@ export default function scenes({ esc, img, icon, socials, chips, roll, projects,
     ["Guessing (equal odds)", guess],
     ["My earlier ML ensemble", ensemble],
     ["Teamsheet", model, true],
-    ["Bookmaker odds", market],
+    ["Market benchmark", market],
   ]
   const story = `<section class="story" data-story aria-labelledby="story-title">
     <div class="story-pin">
@@ -74,7 +74,7 @@ export default function scenes({ esc, img, icon, socials, chips, roll, projects,
           <div class="story-steps">
             <div class="story-step on"><h2>7,980 matches.</h2><p>One dot each. 21 Premier League seasons of results and odds, from 2005/06 to 2025/26.</p></div>
             <div class="story-step"><h2>Judged on 380.</h2><p>Every match of 2025/26, forecast using only what was known before kick-off. I ran it afterwards, so call it a retrospective check.</p></div>
-            <div class="story-step"><h2>Nearly the bookie.</h2><p>Log loss went from ${ensemble} to <b>${model}</b>. Bookmaker odds sit at ${market}, still slightly ahead, so I claim no edge.</p></div>
+            <div class="story-step"><h2>Close to the market.</h2><p>Log loss went from ${ensemble} to <b>${model}</b>. The market benchmark sits at ${market}, still slightly ahead, so I claim no edge.</p></div>
           </div>
         </div>
         <figure class="story-plot">
@@ -82,7 +82,7 @@ export default function scenes({ esc, img, icon, socials, chips, roll, projects,
           <div class="dotplot">
             <ol>${rows.map(([l, v, hi]) => `<li${hi ? ' class="hi"' : ""} style="--x:${X(v)}%"><i></i><span class="tag${v > 1.05 ? " left" : ""}"><b>${v}</b> ${esc(l)}</span></li>`).join("")}</ol>
             <div class="dotplot-axis" aria-hidden="true">${[1, 1.02, 1.04, 1.06, 1.08, 1.1].map((t) => `<span style="--x:${X(t)}%">${t.toFixed(2)}</span>`).join("")}</div>
-            <figcaption>Win/draw/loss log loss on the same 380 matches. Further left is better. Zoomed in: the axis starts at 1.00, not zero. Teamsheet minus bookmaker: +0.0016 (paired bootstrap 95% CI -0.0099 to +0.0124).</figcaption>
+            <figcaption>Win/draw/loss log loss on the same 380 matches. Further left is better. Zoomed in: the axis starts at 1.00, not zero. Market benchmark: Bet365 odds with the margin removed. Teamsheet minus market: +0.0016 (paired bootstrap 95% CI -0.0099 to +0.0124).</figcaption>
           </div>
         </figure>
       </div></div>

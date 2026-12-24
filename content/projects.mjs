@@ -29,7 +29,7 @@ const projects = [
           ["Uniform probabilities", 1.0986],
           ["My earlier ML ensemble", 1.0402],
           ["Teamsheet score model", 1.0201, true],
-          ["Bookmaker odds (de-vigged Bet365)", 1.0185],
+          ["Market benchmark (de-vigged Bet365)", 1.0185],
         ],
       },
       {
@@ -75,7 +75,7 @@ const projects = [
     techDecisions:
       "Chronological folds, leakage checks and bootstrap intervals instead of random splits, since football data leaks the future very easily. I ran 24 experiment specifications, built up by trial and error, comparing LightGBM ensembles, TabPFN, a PyTorch ordinal network and rating-based models. The simpler Poisson score model won over the heavier ensemble, so that is what ships. Deployed on a GCP VM behind Nginx and Cloudflare, with SQLite as the store because the data is small and read-heavy.",
     results:
-      "On all 380 games of 2025/26 (a retrospective check, not an untouched holdout), the score model reached 1.020 win/draw/loss log loss vs 1.040 for my earlier ensemble. Bookmaker odds still sit slightly ahead at 1.0185, so there is no claimed market edge. The player-selection model scored 0.536 log loss vs 0.740 for recent-form rates across 23,347 player-match candidates, with 80.2% starter recall in formation-constrained lineups. The live site has had 1000+ visits.",
+      "On all 380 games of 2025/26 (a retrospective check, not an untouched holdout), the score model reached 1.020 win/draw/loss log loss vs 1.040 for my earlier ensemble. The market benchmark (Bet365 odds) still sits slightly ahead at 1.0185, so there is no claimed market edge. The player-selection model scored 0.536 log loss vs 0.740 for recent-form rates across 23,347 player-match candidates, with 80.2% starter recall in formation-constrained lineups. The live site has had 1000+ visits.",
   },
   {
     slug: "microalgae-segmentation",
