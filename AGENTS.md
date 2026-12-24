@@ -26,7 +26,7 @@ Check every page in the preview before committing.
 - Motion rules: things arrive with expo.out (about 1 s), leave with power3.in (about 0.5 s) and move with expo.inOut (about 1.2 s). Overlap steps instead of queueing them. Only small things bounce. A new click takes over at once. One big moment per screen.
 - Three.js loads after the page has; the lab and tiles load when they are close to the screen. Keep it that way.
 - Numbers in the scenes are real and must stay in step with the projects: 7,980 matches = 21 seasons of 380; log loss 1.0986 / 1.0402 / 1.0201 / 1.0185 on the same 380 matches (Teamsheet is behind the bookmaker, say so); 32 of 39 strokes, one player; algae mask mAP@50 0.591 to 0.944. The algae picture is a drawing, never one of the research images.
-- The cat plays its GIF unchanged. The bell and the cursor only interrupt it for a few seconds.
+- The cat plays its GIF unchanged. The bell only interrupts it for about two seconds, and the cat keeps moving throughout (no held frame).
 - Screenshots: put originals in `public/images/projects/<slug>/`, list them with captions in `content/projects.mjs`, run `python tools/images.py`. Don't use screenshots of charts or metrics: put the numbers in the project's `figures` (bars, table, matrix, flow) instead.
 - SEO: canonical URLs are `https://www.omkarmahindrakar.tech/...`; `build.mjs` writes JSON-LD, Open Graph tags, `sitemap.xml` and `robots.txt`.
 - Logo: `public/logo.svg` (two tilted tiles, o and m) is the single source; `build.mjs` inlines it in the header. The intro screen spells "omkar" in sliding tiles.

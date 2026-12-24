@@ -8,13 +8,13 @@ export function startExtras() {
 
 /* ---------- Cat ----------
    Left alone it plays its GIF exactly as before: 18 frames, 120 ms each. The shop sign says to ring the bell if you need the
-   witch, so the bell works: the cat sits up and follows the cursor for a while, then goes back to its loop. */
+   witch, so the bell works: the cat sits up, looks around and lies down again, then its loop goes on. It never holds still. */
 function cat(box) {
   const img = box?.querySelector("img")
   if (!img || calm) return
   const sheet = new Image()
   sheet.onload = () => {
-    const FW = 376, FH = 480, WAKE = [9, 10, 11], FRONT = 12, LEFT = [13, 14, 15, 16, 17]
+    const FW = 376, FH = 480, RING = [9, 10, 11, 12, 12, 13, 14, 15, 16, 17, 16, 15, 14, 13, 12, 12, 11, 10, 9, 0]
     const c = document.createElement("canvas"), g = c.getContext("2d")
     c.width = FW; c.height = FH
     c.setAttribute("aria-hidden", "true")
@@ -30,19 +30,15 @@ function cat(box) {
     say.textContent = "the sign says: ring the bell"
     box.append(bell, say)
     const show = (i) => g.drawImage(sheet, FW + (i % 6) * 206, Math.floor(i / 6) * 160, 206, 160, 50, 190, 206, 160)
-    let f = 0, queue = [], awake = 0, side = "front", seen = true, swing = 0
+    let f = 0, queue = [], seen = true, swing = 0
     // The sheet holds one full frame and, for all 18, only the part around the cat (nothing else in the GIF moves).
     g.drawImage(sheet, 0, 0, FW, FH, 0, 0, FW, FH)
     show(0)
     setInterval(() => {
       if (!seen || document.hidden) return
-      if (queue.length) f = queue.shift()
-      else if (awake > 0) {
-        awake--
-        const at = LEFT.indexOf(f)
-        if (side === "left") f = at < 0 ? LEFT[0] : LEFT[Math.min(LEFT.length - 1, at + 1)]
-        else f = at > 0 ? LEFT[at - 1] : FRONT
-        if (!awake) say.classList.remove("on")
+      if (queue.length) {
+        f = queue.shift()
+        if (!queue.length) say.classList.remove("on")
       } else f = (f + 1) % 18
       show(f)
     }, 120)
@@ -55,21 +51,15 @@ function cat(box) {
     }
     new ResizeObserver(place).observe(box)
     place()
-    const wake = () => { if (f < 9 || f === 0) queue = [...WAKE]; awake = 50 }
     bell.addEventListener("click", () => {
-      wake()
+      queue = RING.slice(f < 9 ? 0 : RING.indexOf(f) + 1) // from the pose it is in, so ringing twice does not make it jump
       say.textContent = ["yes?", "mrrp.", "the witch is out", "again?", "I was asleep"][swing++ % 5]
       say.classList.add("on")
       ding()
       bell.animate([{ boxShadow: "0 0 0 0 rgb(255 212 71 / .9)" }, { boxShadow: "0 0 0 26px rgb(255 212 71 / 0)" }], { duration: 700, easing: "ease-out" })
     })
-    box.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse" && !awake) { say.textContent = "the sign says: ring the bell"; say.classList.add("on") } })
-    box.addEventListener("pointerleave", () => { if (!awake) say.classList.remove("on") })
-    addEventListener("pointermove", (e) => {
-      if (!awake) return
-      const b = box.getBoundingClientRect()
-      side = e.clientX < b.left + b.width * 0.38 ? "left" : "front"
-    }, { passive: true })
+    box.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse" && !queue.length) { say.textContent = "the sign says: ring the bell"; say.classList.add("on") } })
+    box.addEventListener("pointerleave", () => { if (!queue.length) say.classList.remove("on") })
   }
   sheet.src = "/images/kitty-frames.webp"
 }
