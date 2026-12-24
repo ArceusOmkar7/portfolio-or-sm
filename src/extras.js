@@ -14,7 +14,7 @@ function cat(box) {
   if (!img || calm) return
   const sheet = new Image()
   sheet.onload = () => {
-    const FW = 376, FH = 480, RING = [9, 10, 11, 12, 12, 13, 14, 15, 16, 17, 16, 15, 14, 13, 12, 12, 11, 10, 9, 0]
+    const FW = 376, FH = 480, RING = [9, 10, 11, 12, 12, 12, 13, 14, 15, 16, 17, 16, 15, 14, 13, 12, 12, 12, 11, 10, 9, 0]
     const c = document.createElement("canvas"), g = c.getContext("2d")
     c.width = FW; c.height = FH
     c.setAttribute("aria-hidden", "true")
