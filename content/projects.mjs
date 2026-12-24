@@ -82,14 +82,14 @@ const projects = [
     demo: "tiles",
     name: "Microalgae cell segmentation",
     description:
-      "Research Fellow on a CICS-funded research project that segments and counts cells in dense Chlorella microscope images.",
+      "Student Researcher on a CICS-funded research project that segments and counts cells in dense Chlorella microscope images.",
     images: [],
     tags: ["YOLOv11-seg", "PyTorch", "Instance segmentation"],
     type: "Research",
     colour: "sky",
     period: "Aug 2025 – present",
     team: "Team of 6",
-    role: "Research Fellow",
+    role: "Student Researcher",
     links: [{ label: "Dataset", href: "https://doi.org/10.7910/DVN/SMCEX6" }],
     stats: [
       ["0.591 → 0.944", "mask mAP@50 after tiling"],
@@ -99,7 +99,7 @@ const projects = [
     problem:
       "Dense Chlorella microscope images can hold up to about 3,500 cells each. The project uses instance segmentation to count the cells in them.",
     what:
-      "I'm a Research Fellow on this CICS-funded microalgae research project, in a team of six. We segment and count cells with YOLOv11-seg in PyTorch, and I deployed an inference app for the team.",
+      "I'm a Student Researcher on this CICS-funded microalgae research project, in a team of six. We segment and count cells with YOLOv11-seg in PyTorch, and I deployed an inference app for the team.",
     techDecisions:
       "Dense images are split into tiles before segmentation. Tiling raised mask mAP@50 from 0.591 to 0.944.",
     results:
