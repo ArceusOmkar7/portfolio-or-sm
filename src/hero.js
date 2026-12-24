@@ -96,7 +96,9 @@ export function startHero(hero) {
       const x = sx + sw / 2 + ex * u - nx, y = sy + sh / 2 - ey * u - ny - h / 2
       return [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a) + h / 2]
     })
-    const ways = [], add = (from, to, ok) => { const d = Math.hypot(to[0] - from[0], to[1] - from[1]); if (ok) ways.push({ from, to: to.map((v, i) => v - ((v - from[i]) / d) * 6), d }) }
+    // The object floats and can be turned, so the arrow stops well short of it instead of trying to touch.
+    const reach = (d) => Math.max(d * 0.55, Math.min(d - 20, Math.max(82, d * 0.7))) / d
+    const ways = [], add = (from, to, ok) => { const d = Math.hypot(to[0] - from[0], to[1] - from[1]); if (ok) ways.push({ from, to: to.map((v, i) => from[i] + (v - from[i]) * reach(d)), d }) }
     for (const to of ends) add([w + 8, h * 0.55], to, to[0] > w + 34)
     if (!ways.length) for (const to of ends) add([Math.max(w * 0.3, Math.min(w * 0.9, to[0])), h + 4], to, to[1] > h + 14)
     return ways.sort((p, q) => p.d - q.d)[0] || { from: [w + 8, h * 0.55], to: [w + 48, h * 0.55 + 30] }

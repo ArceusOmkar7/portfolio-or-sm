@@ -3,7 +3,7 @@
 // all 39 strokes: the worst moment of a typical stroke is about 4 degrees off). Arm position is not measured by the glove, so the
 // hand simply swings on an invisible forearm. The model never saw these recording sets (see stroke-model.js).
 import { THREE, Stage } from "./three-kit.js"
-import { buildHand, buildPaddle, attachPaddle, applyCurl, sensorQuat, GRIP, PADDLE_CENTER } from "./glove-model.js"
+import { buildHand, holdPaddle, sensorQuat, PADDLE_CENTER } from "./glove-model.js"
 import { loadStrokes, FS, PK, POST_MS } from "./stroke-model.js"
 import { calm, whenSeen } from "./motion.js"
 
@@ -73,8 +73,7 @@ export async function startLab(el) {
   try {
     host.classList.add("ready")
     const view = new THREE.Group(), hand = buildHand()
-    attachPaddle(hand.model, buildPaddle())
-    applyCurl(hand, GRIP)
+    holdPaddle(hand)
     hand.model.scale.x = -1
     hand.root.position.set(0, 0, -ELBOW) // the elbow is the pivot
     arm.add(hand.root)

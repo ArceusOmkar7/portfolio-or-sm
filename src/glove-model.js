@@ -78,7 +78,7 @@ export function buildHand() {
 
 /** Shakehand paddle: handle centre at the origin, blade towards -z, red face +x, black face -x. */
 const BLADE = 0.135
-export function buildPaddle() {
+function buildPaddle() {
   const g = new THREE.Group()
   const wood = toon(0xe0b277)
   const blade = (depth, rx, ry) => {
@@ -99,17 +99,16 @@ export function buildPaddle() {
   return g
 }
 const GRIP_AXIS = new THREE.Vector3(0.8, 0, -0.6)
-const PADDLE_POS = new THREE.Vector3(0, -0.032, 0)
-export const PADDLE_TIP = PADDLE_POS.clone().addScaledVector(GRIP_AXIS, BLADE + 0.075)
+const PADDLE_POS = new THREE.Vector3(0, -0.032, 0).addScaledVector(GRIP_AXIS, 0.012) // far enough out that the index finger clears the blade
 export const PADDLE_CENTER = PADDLE_POS.clone().addScaledVector(GRIP_AXIS, BLADE)
-export function attachPaddle(model, paddle) {
+function attachPaddle(model, paddle) {
   const zb = GRIP_AXIS.clone().negate(), xb = new THREE.Vector3(0, 1, 0), yb = new THREE.Vector3().crossVectors(zb, xb)
   paddle.position.copy(PADDLE_POS)
   paddle.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(xb, yb, zb))
   model.add(paddle)
 }
-export const GRIP = [0.12, 0.56, 0.78, 0.84, 0.86] // thumb along the face, the other fingers round the handle
-export function applyCurl(h, curl) {
+const GRIP = [0.12, 0.65, 0.78, 0.84, 0.86] // thumb along the face, the other fingers round the handle
+function applyCurl(h, curl) {
   const f = JOINT.finger, t = JOINT.thumb
   h.fingers.forEach((j, i) => {
     const c = curl[i + 1]
@@ -122,6 +121,14 @@ export function applyCurl(h, curl) {
   h.thumbRoot.rotation.x = -(t.pitch[0] + (t.pitch[1] - t.pitch[0]) * c) * D2R
   h.thumb[1].rotation.x = -t.mcp * c * D2R
   h.thumb[2].rotation.x = -t.ip * c * D2R
+}
+/** The shakehand grip: fingers round the handle, thumb flat on the red face (the plain curl would push it through the blade). */
+export function holdPaddle(h) {
+  attachPaddle(h.model, buildPaddle())
+  applyCurl(h, GRIP)
+  h.thumbRoot.rotation.x = -12 * D2R
+  h.thumb[1].rotation.x = 8 * D2R
+  h.thumb[2].rotation.x = 0
 }
 /** Sensor world frame (X forward, Y left, Z up), roll/pitch/yaw in radians, as a three.js quaternion. */
 export function sensorQuat(roll, pitch, yaw, out) {

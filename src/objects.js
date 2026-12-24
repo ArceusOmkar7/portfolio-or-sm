@@ -1,6 +1,6 @@
 // The hero's four objects. Each returns { root, tick(dt, t), enter?(tl, at) } and is about 2 units tall.
 import { THREE, toon, inked, outlineMaterial, roundedShape, INK } from "./three-kit.js"
-import { buildHand, buildPaddle, attachPaddle, applyCurl, GRIP } from "./glove-model.js"
+import { buildHand, holdPaddle } from "./glove-model.js"
 
 const COLOURS = [0xfbfbf8, 0x8ee3c2, 0xc5b8ff, 0xff9e8a, 0x8ccbff]
 
@@ -101,12 +101,11 @@ export function football() {
 export function glove() {
   const root = new THREE.Group()
   const hand = buildHand()
-  attachPaddle(hand.model, buildPaddle())
-  applyCurl(hand, GRIP)
+  holdPaddle(hand)
   hand.model.scale.set(-1, 1, 1) // the model is a left hand; the player is right-handed
   hand.root.scale.setScalar(9.6)
   hand.root.rotation.set(1.4, -0.4, 0.2)
-  hand.root.position.set(0.3, -0.75, 0)
+  hand.root.position.set(0.24, -0.68, 0)
   root.add(hand.root)
   return {
     root,
