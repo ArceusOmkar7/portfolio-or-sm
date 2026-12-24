@@ -81,7 +81,7 @@ export function startHero(hero) {
   const notes = {}
   // Points on each object an arrow may aim at, in the object's own units (x right, y up; see place.s in hero3d.js).
   const EDGES = {
-    me: [[-1.24, 0.66], [0.34, 1.34]],
+    me: [[-1.24, 0.66], [0.5, 1.3]],
     teamsheet: [[-1.02, 0.72], [0, 1.25]],
     cadence: [[-0.98, 0.72], [-0.36, 1.36]],
     algae: [[-1.3, 0.3], [-0.55, 0.95], [0.1, 0.9]],

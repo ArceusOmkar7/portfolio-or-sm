@@ -63,13 +63,13 @@
 /* In the bento's two-column cell: name on top, words on the left, object on the right. */
 @container (min-width: 481px) and (max-width: 720px) {
   .hero-panel { gap: 1rem; }
-  .hero-spot { left: 54%; width: 44%; top: 39%; height: 42%; }
+  .hero-spot { left: 58%; width: 38%; top: 42%; height: 38%; }
   .hero-copy { width: 53%; }
   .hero-links { flex-wrap: nowrap; width: max-content; gap: 0.5rem; } .hero-links .btn { padding-inline: 0.95rem; } .hero .socials.big { gap: 0.4rem; } .hero .socials.big a { width: 2.6rem; height: 2.6rem; }
   .hero .role { font-size: 1.12rem; } .hero .sub { font-size: 0.95rem; }
   .home .mega { font-size: 18cqi; } .home .mega.name { font-size: 14.6cqi; }
-  .hero-panel .hero-note[class] { left: 5%; top: 47%; font-size: 1.25rem; transform: rotate(-4deg); }
-  .hero-panel[data-key="me"] .hero-note[class] { top: 40%; }
+  .hero-panel .hero-note[class] { left: auto; right: 6%; top: 18%; font-size: 1.25rem; transform: rotate(-4deg); }
+  .hero-panel[data-key="me"] .hero-note[class] { right: 4%; top: 15%; }
   .hero-tabs { gap: 0.5rem; }
 }
 @container (min-width: 481px) and (max-width: 550px) {

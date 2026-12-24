@@ -212,6 +212,10 @@ a:hover .arrow, .cta:hover .arrow, .btn:hover .arrow { transform: translateX(4px
 .btn:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 #17181e; }
 .btn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 #17181e; transition-duration: 80ms; }
 .btn:hover .arrow { transform: translate(2px, -2px); }
+/* Black on black: a shadow would only make the pill look lopsided. */
+.btn.primary, .btn.primary:hover { box-shadow: none; transform: none; }
+.btn.primary:hover { background: #343743; }
+.btn.primary:active { transform: scale(0.97); }
 
 .stats { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); margin-top: 1.25rem; }
 .stats > div { display: flex; flex-direction: column; gap: 0.25rem; padding: 1.1rem 1.25rem; }
@@ -374,15 +378,15 @@ dialog[open]::backdrop { background: rgb(10 10 14 / 0.6); backdrop-filter: blur(
 html.vt .p-head { animation: none; } /* it has already arrived; the class stays, or this would start afterwards */
 @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgb(19 163 90 / 0.5); } 50% { box-shadow: 0 0 0 5px rgb(19 163 90 / 0); } }
 
-/* Rolling labels: the word leaves quickly, its copy arrives slowly. */
 .roll { position: relative; display: inline-block; overflow: hidden; overflow: clip; overflow-clip-margin: 1px; vertical-align: bottom; }
-.roll > span { display: block; transition: transform 700ms var(--expo); }
-.roll::after { content: attr(data-t); content: attr(data-t) / ""; position: absolute; inset: 0; white-space: nowrap; transform: translateY(110%); transition: transform 280ms cubic-bezier(0.5, 0, 0.75, 0); }
+/* Both copies move with one timing, like one strip, so they can never overlap, also when the cursor leaves halfway. */
+.roll > span { display: block; transition: transform 420ms cubic-bezier(0.3, 0.85, 0.25, 1); }
+.roll::after { content: attr(data-t); content: attr(data-t) / ""; position: absolute; inset: 0; white-space: nowrap; transform: translateY(110%); transition: transform 420ms cubic-bezier(0.3, 0.85, 0.25, 1); }
 @media (hover: hover) {
-  :is(a, button):hover > .roll > span { transform: translateY(-110%); transition: transform 280ms cubic-bezier(0.5, 0, 0.75, 0); }
-  :is(a, button):hover > .roll::after { transform: none; transition: transform 700ms var(--expo) 120ms; }
-  a.card:hover .cta > .roll > span { transform: translateY(-110%); transition: transform 280ms cubic-bezier(0.5, 0, 0.75, 0); }
-  a.card:hover .cta > .roll::after { transform: none; transition: transform 700ms var(--expo) 120ms; }
+  :is(a, button):hover > .roll > span { transform: translateY(-110%); }
+  :is(a, button):hover > .roll::after { transform: none; }
+  a.card:hover .cta > .roll > span { transform: translateY(-110%); }
+  a.card:hover .cta > .roll::after { transform: none; }
 }
 /* Digits that roll into place (src/app.js wraps each digit in a .reel). */
 /* The hidden digit gives each reel its final width, so the number is spaced like normal text. */
